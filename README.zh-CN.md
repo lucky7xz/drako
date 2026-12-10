@@ -1,8 +1,6 @@
 <div align="center">
 
-# drako
-
-**可定制的命令面板启动器（Command-Deck Launcher）。**
+<h1><img width="100%" alt="drako：可定制的命令面板启动器（Command-Deck Launcher）" src="https://github.com/user-attachments/assets/a1985e9c-07db-4043-9896-ed9032d78678" /></h1>
 
 把你常用的每一条命令放进终端里的一张网格，按一个键即可运行。
 
@@ -15,6 +13,10 @@
 **[文档](https://chronyx.xyz/docs/drako/)** · [English](README.md) · [简体中文](README.zh-CN.md)
 
 <img width="100%" alt="drako 在 tmux 中批量启动" src="https://github.com/user-attachments/assets/274abaed-1cd8-4c35-8b96-4b37b85556e6" />
+
+**在线试用：** `ssh chronyx.xyz`
+
+通过 SSH 提供的 drako，运行于 Glassroot 模式，为访客锁定了界面。此功能为实验性质且多人共用：请把它当作公共终端。背后的面板是 [groot demo](https://github.com/lucky7xz/groot_demo)。
 
 </div>
 
@@ -82,14 +84,6 @@ drako 本身只是一个二进制文件。下列工具在某项功能需要时�
 | `$VISUAL` / `$EDITOR` | 在库存中编辑 profile（`e`） | drako 依次尝试 `nano`、`vim`、`vi` |
 
 面板会用到各自的工具（`btop`、`mpv`、`distrobox` 等）。Core 的 **📦 Install Tools** 格子可以安装常用的那些。
-
-## 在线试用
-
-```bash
-ssh chronyx.xyz
-```
-
-通过 SSH 提供的 drako，运行于 Glassroot 模式，为访客锁定了界面。此功能为实验性质且多人共用：请把它当作公共终端。背后的面板是 [groot demo](https://github.com/lucky7xz/groot_demo)。
 
 ## 面板
 

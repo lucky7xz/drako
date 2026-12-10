@@ -1,8 +1,6 @@
 <div align="center">
 
-# drako
-
-**The customizable Command-Deck Launcher.**
+<h1><img width="100%" alt="drako: the customizable Command-Deck Launcher" src="https://github.com/user-attachments/assets/a1985e9c-07db-4043-9896-ed9032d78678" /></h1>
 
 Every command you rely on, one keypress away, on a grid in your terminal.
 
@@ -15,6 +13,10 @@ Every command you rely on, one keypress away, on a grid in your terminal.
 **[Docs](https://chronyx.xyz/docs/drako/)** · [English](README.md) · [简体中文](README.zh-CN.md)
 
 <img width="100%" alt="drako batch launch in tmux" src="https://github.com/user-attachments/assets/274abaed-1cd8-4c35-8b96-4b37b85556e6" />
+
+**Try it live:** `ssh chronyx.xyz`
+
+drako served over SSH in Glassroot Mode, which locks the interface down for guests. Experimental and shared: treat it as a public terminal. The deck behind it is [groot demo](https://github.com/lucky7xz/groot_demo).
 
 </div>
 
@@ -82,14 +84,6 @@ drako itself is one binary. These are looked up when a feature needs them; a mis
 | `$VISUAL` / `$EDITOR` | editing a profile from the inventory (`e`) | drako tries `nano`, `vim`, `vi` |
 
 Decks bring their own tools (`btop`, `mpv`, `distrobox`, …). Core's **📦 Install Tools** cell installs the common ones.
-
-## Try it live
-
-```bash
-ssh chronyx.xyz
-```
-
-drako served over SSH in Glassroot Mode, which locks the interface down for guests. Experimental and shared: treat it as a public terminal. The deck behind it is [groot demo](https://github.com/lucky7xz/groot_demo).
 
 ## Decks
 
