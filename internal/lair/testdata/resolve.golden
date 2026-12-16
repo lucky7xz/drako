@@ -6,8 +6,8 @@
 #        deb    arch   fed    suse   void   nix    alp    tmx    gen    | i+deb  i+arch i+fed  i+suse i+void i+nix  i+alp  i+gen  | mac    win    bsd
 
 core.profile.toml: 26 variant tables, 0 plain
-  A0     deb    arch   fed    suse   void   nix    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      🔄 System Update
-  A1.1   deb    arch   fed    suse   void   nix    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      Clean Packages
+  A0     deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      🔄 System Update
+  A1.1   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      Clean Packages
   A1.2   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      Virus Scan (Home)
   A2     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      👀 Process Monitor
   B0     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      🔎 File Finder
@@ -15,9 +15,9 @@ core.profile.toml: 26 variant tables, 0 plain
   B2.1   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      System Info
   B2.2   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      Disk Usage
   B2.3   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      Weather
-  C0.1   gen    gen    gen    gen    gen    nix    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      Install common tools
-  C0.2   deb    arch   fed    suse   void   nix    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      Install micro
-  C0.3   deb    arch   fed    suse   void   nix    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      Install Flatpak
+  C0.1   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      Install common tools
+  C0.2   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      Install micro
+  C0.3   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      Install Flatpak
   C0.4   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      Install Bazaar
   C0.5   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      🃏 Summon '101 Series' Command Deck
   C0.6   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      🃏 Summon 'ggml' Command Deck

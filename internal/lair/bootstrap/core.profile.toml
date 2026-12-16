@@ -67,17 +67,7 @@ for p in "$HOME/.nix-profile" "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profile
         break
     fi
 done
-''', linux_generic = """
-# Unknown distro: probe the common package managers.
-if command -v apt >/dev/null; then sudo apt update && sudo apt upgrade
-elif command -v dnf >/dev/null; then sudo dnf upgrade
-elif command -v pacman >/dev/null; then sudo pacman -Syu
-elif command -v zypper >/dev/null; then sudo zypper update
-elif command -v xbps-install >/dev/null; then sudo xbps-install -Su
-elif command -v apk >/dev/null; then sudo apk upgrade
-else echo "❓ No known package manager found — update with your distro's own tool."
-fi
-""", macos = "brew upgrade", windows = "winget upgrade --all" }
+''', linux_alpine = "sudo apk update && sudo apk upgrade", linux_termux = "pkg upgrade", macos = "brew upgrade", windows = "winget upgrade --all" }
 col = "A"
 row = 0
 auto_close_execution = false
@@ -94,14 +84,7 @@ items = [
 nix-collect-garbage --delete-older-than 14d
 sudo nix-collect-garbage --delete-older-than 14d
 echo "💡 The boot menu drops the deleted generations on your next rebuild."
-''', linux_generic = """
-if command -v apt >/dev/null; then sudo apt autoremove
-elif command -v dnf >/dev/null; then sudo dnf autoremove
-elif command -v pacman >/dev/null; then sudo pacman -Sc
-elif command -v xbps-remove >/dev/null; then sudo xbps-remove -Oo
-else echo "❓ No known package manager found — clean up with your distro's own tool."
-fi
-""", macos = "brew cleanup", windows = "echo 'Windows handles cleanup automatically'" }, auto_close_execution = false },
+''', linux_alpine = '''if [ -e /etc/apk/cache ]; then sudo apk cache clean; else echo "✅ Nothing to clean: apk keeps no package cache by default."; fi''', linux_termux = "apt autoremove", macos = "brew cleanup", windows = "echo 'Windows handles cleanup automatically'" }, auto_close_execution = false },
     { name = "Virus Scan (Home)", description = "Updates threat signatures and prowls through your home directory. Hunting for what doesn't belong.", command = { linux_generic = """
 # Check if ClamAV is installed first
 if ! command -v freshclam >/dev/null 2>&1 || ! command -v clamscan >/dev/null 2>&1; then
@@ -272,85 +255,51 @@ echo
 [ -n "$skipped" ]   && echo "❗ Missing:$skipped"
 # The exit status says it too: 0 when everything is ready.
 [ -z "$skipped" ]
-''', linux_generic = """
-# Install the tools this deck relies on. Best-effort: a package that's
-# missing on your distro is skipped, not fatal. Each tool is marked, and a
-# summary lists what's ready vs still missing.
-
-# 1) Pick an installer. sudo is the FIRST word of PM so the Sudo Switch
-#    (Settings) can strip it on root / container / Termux machines.
-if command -v apt-get >/dev/null 2>&1; then
-    PM="sudo apt-get install -y"
-    echo "Refreshing package lists..."
-    sudo apt-get update
-elif command -v dnf >/dev/null 2>&1; then
-    PM="sudo dnf install -y"
-elif command -v pacman >/dev/null 2>&1; then
-    PM="sudo pacman -S --needed --noconfirm"
-elif command -v zypper >/dev/null 2>&1; then
-    PM="sudo zypper --non-interactive install"
-elif command -v xbps-install >/dev/null 2>&1; then
-    PM="sudo xbps-install -Sy"
-elif command -v apk >/dev/null 2>&1; then
-    PM="sudo apk add"
-elif command -v pkg >/dev/null 2>&1; then
-    PM="pkg install -y"          # Termux: no sudo there
-else
-    echo "❓ No known package manager. Install by hand:"
-    echo "   btop bmon fastfetch clamav fzf duf tmux mpv"
-    exit 1
-fi
-
-# Announce it (drop the leading "sudo ", keep the manager's own name).
-mgr=${PM#sudo }
-echo "Detected package manager: ${mgr%% *}"
-echo
-
-# 2) Install one tool, trying alternative names until one works.
-#    ">>> name" before each attempt; "✓ name" / "✗ name" after.
-installed=""
-skipped=""
-try() {
-    for name in "$@"; do
-        echo ">>> $name"
-        if $PM "$name"; then
-            echo "  ✓ $name"
-            installed="$installed $name"
-            return 0
-        fi
-    done
-    echo "  ✗ $1"
-    skipped="$skipped $1"
-}
-
-# 3) The tools. fastfetch is the modern system-info tool; neofetch is the
-#    older fallback when fastfetch isn't packaged.
-for tool in btop bmon clamav fzf duf tmux mpv; do
-    try "$tool"
+''', linux_debian = '''
+sudo apt-get update
+for t in btop bmon clamav fzf duf tmux mpv; do
+    sudo apt-get install -y "$t" || miss="$miss $t"
 done
-try fastfetch neofetch
-
-# 4) Summary — printed only when there's something to say.
-echo
-[ -n "$installed" ] && echo "✅ Ready:$installed"
-[ -n "$skipped" ]   && echo "❗ Missing:$skipped"
-# The exit status says it too: 0 when everything is ready.
-[ -z "$skipped" ]
-""", macos = "brew install btop bmon fastfetch fzf duf tmux mpv", windows = "winget install -e --id junegunn.fzf; winget install -e --id aristocratos.btop4win; winget install -e --id muesli.duf; winget install -e --id Fastfetch-cli.Fastfetch; winget install -e --id shinchiro.mpv" }, auto_close_execution = false },
+sudo apt-get install -y fastfetch || sudo apt-get install -y neofetch || miss="$miss fastfetch"
+[ -z "$miss" ] && echo "✅ All tools ready." || { echo "❗ Missing:$miss"; exit 1; }
+''', linux_arch = '''
+for t in btop bmon clamav fzf duf tmux mpv fastfetch; do
+    sudo pacman -S --needed --noconfirm "$t" || miss="$miss $t"
+done
+[ -z "$miss" ] && echo "✅ All tools ready." || { echo "❗ Missing:$miss"; exit 1; }
+''', linux_fedora = '''
+for t in btop bmon clamav clamav-update fzf duf tmux mpv fastfetch; do
+    sudo dnf install -y "$t" || miss="$miss $t"
+done
+[ -z "$miss" ] && echo "✅ All tools ready." || { echo "❗ Missing:$miss"; exit 1; }
+''', linux_suse = '''
+for t in btop bmon clamav fzf duf tmux mpv fastfetch; do
+    sudo zypper --non-interactive install "$t" || miss="$miss $t"
+done
+[ -z "$miss" ] && echo "✅ All tools ready." || { echo "❗ Missing:$miss"; exit 1; }
+''', linux_void = '''
+for t in btop bmon clamav fzf duf tmux mpv fastfetch; do
+    sudo xbps-install -Sy "$t" || miss="$miss $t"
+done
+[ -z "$miss" ] && echo "✅ All tools ready." || { echo "❗ Missing:$miss"; exit 1; }
+''', linux_alpine = '''
+for t in btop bmon clamav fzf tmux mpv fastfetch; do
+    sudo apk add "$t" || miss="$miss $t"
+done
+[ -z "$miss" ] && echo "✅ All tools ready." || { echo "❗ Missing:$miss"; exit 1; }
+''', linux_termux = '''
+for t in btop bmon clamav fzf duf tmux mpv fastfetch; do
+    pkg install -y "$t" || miss="$miss $t"
+done
+[ -z "$miss" ] && echo "✅ All tools ready." || { echo "❗ Missing:$miss"; exit 1; }
+''', macos = "brew install btop bmon fastfetch fzf duf tmux mpv", windows = "winget install -e --id junegunn.fzf; winget install -e --id aristocratos.btop4win; winget install -e --id muesli.duf; winget install -e --id Fastfetch-cli.Fastfetch; winget install -e --id shinchiro.mpv" }, auto_close_execution = false },
     { name = "Install micro", description = "Installs micro, a modern terminal text editor. Clean interface, easy to use. Set it as your default EDITOR via Settings if you want.", command = { linux_immutable = "brew install micro", linux_debian = "sudo apt install micro", linux_arch = "sudo pacman -S micro", linux_fedora = "sudo dnf install micro", linux_suse = "sudo zypper install micro", linux_void = "sudo xbps-install -S micro", linux_nixos = '''
 # A profile built by nix-env (manifest.nix) refuses nix profile, so use nix-env there.
 for p in "$HOME/.nix-profile" "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profile"; do
     [ -f "$p/manifest.nix" ] && exec nix-env -iA nixos.micro
 done
 nix --extra-experimental-features 'nix-command flakes' profile install nixpkgs#micro
-''', linux_generic = """
-if command -v apt >/dev/null; then sudo apt install micro
-elif command -v dnf >/dev/null; then sudo dnf install micro
-elif command -v pacman >/dev/null; then sudo pacman -S micro
-elif command -v xbps-install >/dev/null; then sudo xbps-install -S micro
-else echo "❓ No known package manager found — install micro with your distro's own tool."
-fi
-""", macos = "brew install micro", windows = "winget install -e --id zyedidia.micro" }, auto_close_execution = false },
+''', linux_alpine = "sudo apk add micro", linux_termux = "pkg install micro", macos = "brew install micro", windows = "winget install -e --id zyedidia.micro" }, auto_close_execution = false },
     { name = "Install Flatpak", description = "Installs Flatpak and adds Flathub, the big shared shelf of Linux apps, switching it on in full where Fedora ships it disabled or filtered. Flatpak apps carry their own libraries and run sandboxed, so the same app works the same on any distro. Restart once afterwards so new apps show up in your menu.", command = { linux_immutable = '''flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && flatpak remote-modify --enable --no-filter flathub && echo "✅ Flathub is ready."''', linux_debian = '''sudo apt install flatpak && flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && echo "✅ Flatpak and Flathub are ready. Restart your computer to finish the setup."''', linux_arch = '''sudo pacman -S flatpak && flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && echo "✅ Flatpak and Flathub are ready. Restart your computer to finish the setup."''', linux_fedora = '''sudo dnf install flatpak && flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && flatpak remote-modify --enable --no-filter flathub && echo "✅ Flatpak and Flathub are ready. Restart your computer to finish the setup."''', linux_suse = '''sudo zypper install flatpak && flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && echo "✅ Flatpak and Flathub are ready. Restart your computer to finish the setup."''', linux_void = '''sudo xbps-install -S flatpak && flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && echo "✅ Flatpak and Flathub are ready. Restart your computer to finish the setup."''', linux_nixos = '''
 # NixOS turns Flatpak on in the system config, not with a package install.
 echo "🧊 On NixOS, Flatpak is enabled in your system config. Add this to"
@@ -364,18 +313,7 @@ echo "     sudo nixos-rebuild switch"
 echo "     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
 echo
 echo "Restart your computer to finish the setup."
-''', linux_generic = """
-if command -v apt >/dev/null; then sudo apt install flatpak
-elif command -v dnf >/dev/null; then sudo dnf install flatpak
-elif command -v pacman >/dev/null; then sudo pacman -S flatpak
-elif command -v zypper >/dev/null; then sudo zypper install flatpak
-elif command -v xbps-install >/dev/null; then sudo xbps-install -S flatpak
-elif command -v apk >/dev/null; then sudo apk add flatpak
-else echo "❓ No known package manager found — install flatpak with your distro's own tool."; exit 1
-fi || exit 1
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || exit 1
-echo "✅ Flatpak and Flathub are ready. Restart your computer to finish the setup."
-""", macos = "echo 'Flatpak is Linux-only. On macOS, Homebrew fills that role.'", windows = "Write-Host 'Flatpak is Linux-only. On Windows, winget fills that role.'" }, auto_close_execution = false },
+''', linux_alpine = '''sudo apk add flatpak && flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && echo "✅ Flatpak and Flathub are ready. Restart your computer to finish the setup."''', linux_termux = "echo 'Flatpak needs a full Linux system; it does not run on Android.'", macos = "echo 'Flatpak is Linux-only. On macOS, Homebrew fills that role.'", windows = "Write-Host 'Flatpak is Linux-only. On Windows, winget fills that role.'" }, auto_close_execution = false },
     { name = "Install Bazaar", description = "Bazaar is an app store for Flathub: browse, read what permissions an app asks for, queue a few installs at once. Flathub's own setup guide recommends it. Needs Flatpak and Flathub first (the cell above). Bazzite already ships it.", command = { linux_generic = '''
 if ! command -v flatpak >/dev/null; then
     echo "❌ flatpak is not installed. Run 'Install Flatpak' in Cell [C-0] first."

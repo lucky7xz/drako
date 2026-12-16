@@ -15,11 +15,15 @@ func TestEmbeddedCoreDeckResolvesEverywhere(t *testing.T) {
 		t.Fatalf("embedded core deck missing: %v", err)
 	}
 
-	// Deliberately empty on some platforms — not a coverage gap.
-	knownEmpty := map[string]bool{}
+	// Install cells name their package manager, so an unknown distro gets
+	// none of them: drako says "no command" instead of guessing.
+	installs := map[string]bool{
+		"🔄 System Update": true, "Clean Packages": true,
+		"Install common tools": true, "Install micro": true, "Install Flatpak": true,
+	}
 
 	targets := []string{
-		"linux_debian", "linux_arch", "linux_fedora", "linux_void",
+		"linux_debian", "linux_arch", "linux_fedora", "linux_suse", "linux_void",
 		"linux_nixos", "linux_alpine", "linux_termux", "linux_immutable", "linux_generic", "macos", "windows",
 		// Not freebsd: shipped decks carry no freebsd texts until they are tested there.
 	}
@@ -36,20 +40,25 @@ func TestEmbeddedCoreDeckResolvesEverywhere(t *testing.T) {
 			if len(p.Commands) == 0 {
 				t.Fatal("core deck decoded to zero commands")
 			}
-			for _, c := range p.Commands {
-				if strings.Contains(c.Description, "no command variant") {
-					t.Errorf("cell %q unresolved on %s", c.Name, target)
+			check := func(name, command, description string) {
+				name = strings.TrimSpace(name)
+				unresolved := strings.Contains(description, "no command variant")
+				if target == "linux_generic" && installs[name] {
+					if !unresolved || strings.TrimSpace(command) != "" {
+						t.Errorf("%q resolves on an unknown distro; an install cell must not guess", name)
+					}
+					return
 				}
-				if len(c.Items) == 0 && strings.TrimSpace(c.Command) == "" {
-					t.Errorf("cell %q has neither command nor items on %s", c.Name, target)
+				if unresolved || strings.TrimSpace(command) == "" {
+					t.Errorf("%q has no command on %s", name, target)
+				}
+			}
+			for _, c := range p.Commands {
+				if len(c.Items) == 0 {
+					check(c.Name, c.Command, c.Description)
 				}
 				for _, it := range c.Items {
-					if strings.Contains(it.Description, "no command variant") {
-						t.Errorf("item %q/%q unresolved on %s", c.Name, it.Name, target)
-					}
-					if strings.TrimSpace(it.Command) == "" && !knownEmpty[target+"/"+strings.TrimSpace(it.Name)] {
-						t.Errorf("item %q/%q empty on %s", c.Name, it.Name, target)
-					}
+					check(it.Name, it.Command, it.Description)
 				}
 			}
 		})

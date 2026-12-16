@@ -52,8 +52,8 @@ func TestInstallCommonToolsExitStatus(t *testing.T) {
 		return ""
 	}
 	// run gives the script a PATH of stubs only: sudo runs its arguments, and
-	// the package manager (pacman, or nix for the NixOS variant) fails for
-	// the tool named in failTool and succeeds otherwise.
+	// the key's package manager fails for the tool named in failTool and
+	// succeeds otherwise.
 	run := func(target, manager, failTool string) (int, string) {
 		dir := t.TempDir()
 		stub := func(name, body string) {
@@ -70,14 +70,20 @@ func TestInstallCommonToolsExitStatus(t *testing.T) {
 	}
 
 	for _, c := range []struct{ target, manager string }{
-		{"linux_generic", "pacman"},
+		{"linux_debian", "apt-get"},
+		{"linux_arch", "pacman"},
+		{"linux_fedora", "dnf"},
+		{"linux_suse", "zypper"},
+		{"linux_void", "xbps-install"},
+		{"linux_alpine", "apk"},
+		{"linux_termux", "pkg"},
 		{"linux_nixos", "nix"},
 	} {
 		if code, out := run(c.target, c.manager, "no-such-tool"); code != 0 {
 			t.Errorf("%s, everything installs: exit %d, want 0\n%s", c.target, code, out)
 		}
-		if code, out := run(c.target, c.manager, "duf"); code == 0 || !strings.Contains(out, "Missing: duf") {
-			t.Errorf("%s, duf fails: exit %d, want non-zero and a Missing line\n%s", c.target, code, out)
+		if code, out := run(c.target, c.manager, "fzf"); code == 0 || !strings.Contains(out, "Missing: fzf") {
+			t.Errorf("%s, fzf fails: exit %d, want non-zero and a Missing line\n%s", c.target, code, out)
 		}
 	}
 }
