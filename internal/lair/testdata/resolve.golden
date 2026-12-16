@@ -56,9 +56,15 @@ inventory/jukebox.profile.toml: 3 variant tables, 31 plain
   B2.3   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      -      🔌 No sound?
   B2.4   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      -      🧩 Extras
 
-inventory/ssh-101.profile.toml: 3 variant tables, 45 plain
-  A0.6   deb    arch   fed    suse   void   gen    gen    gen    gen    | deb    arch   fed    suse   void   gen    gen    gen    | -      -      -      Install Server
-  C2.2   deb    arch   fed    suse   void   gen    gen    gen    gen    | deb    arch   fed    suse   void   gen    gen    gen    | -      -      -      Install Client Tools
-  C2.3   deb    arch   fed    suse   void   gen    gen    gen    gen    | deb    arch   fed    suse   void   gen    gen    gen    | -      -      -      Install Fail2ban
+inventory/ssh-101.profile.toml: 9 variant tables, 39 plain
+  A0.1   gen    gen    gen    gen    void   gen    alp    tmx    gen    | gen    gen    gen    gen    void   gen    alp    gen    | -      -      -      Is It Running?
+  A0.2   gen    gen    gen    gen    void   gen    alp    tmx    gen    | gen    gen    gen    gen    void   gen    alp    gen    | -      -      -      Start Service
+  A0.3   gen    gen    gen    gen    void   nix    alp    tmx    gen    | gen    gen    gen    gen    void   nix    alp    gen    | -      -      -      Enable on Boot
+  A0.4   gen    gen    gen    gen    void   gen    alp    tmx    gen    | gen    gen    gen    gen    void   gen    alp    gen    | -      -      -      Restart Service
+  A0.5   gen    gen    gen    gen    void   gen    alp    tmx    gen    | gen    gen    gen    gen    void   gen    alp    gen    | -      -      -      🚨 Stop Service
+  A0.6   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | -      -      -      Install Server
+  A2.4   gen    gen    gen    gen    void   gen    alp    tmx    gen    | gen    gen    gen    gen    void   gen    alp    gen    | -      -      -      Watch Auth Log
+  C2.2   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | -      -      -      Install Client Tools
+  C2.3   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | -      -      -      Install Fail2ban
 
 inventory/tmux-101.profile.toml: 0 variant tables, 11 plain

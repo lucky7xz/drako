@@ -31,33 +31,74 @@ description = "The daemon that answers incoming connections. Start it, stop it, 
 col = "A"
 row = 0
 items = [
-    { name = "Is It Running?", command = """
+    { name = "Is It Running?", command = { linux_generic = """
 command -v systemctl >/dev/null || { echo "No systemd here — drive SSH with your init's own tool (sv, rc-service, ...)."; exit 1; }
 u=sshd; systemctl cat sshd >/dev/null 2>&1 || u=ssh
 systemctl status "$u"
-""", description = "Asks systemd for the daemon's pulse: active, since when, recent log lines. 'inactive (dead)' just means it's off; 'not-found' means the server isn't installed yet — see Install Server below.", auto_close_execution = false },
-    { name = "Start Service", command = """
+""", linux_alpine = """
+[ -e /etc/init.d/sshd ] || { echo "The OpenSSH server isn't installed yet — see Install Server below."; exit 1; }
+rc-service sshd status
+""", linux_termux = """
+p="$PREFIX/var/run/sshd.pid"
+if [ -f "$p" ] && kill -0 "$(cat "$p")" 2>/dev/null; then echo "✅ sshd is running, on port 8022 (Termux's default)."
+elif command -v sshd >/dev/null; then echo "sshd is not running. Start it with Start Service."; exit 1
+else echo "The OpenSSH server isn't installed yet — see Install Server below."; exit 1
+fi
+""", linux_void = """
+[ -d /etc/sv/sshd ] || { echo "The OpenSSH server isn't installed yet — see Install Server below."; exit 1; }
+[ -e /var/service/sshd ] || { echo "sshd is installed but not enabled: runit only runs services linked into /var/service. See Enable on Boot."; exit 1; }
+sudo sv status sshd
+""" }, description = "Asks systemd for the daemon's pulse: active, since when, recent log lines. 'inactive (dead)' just means it's off; 'not-found' means the server isn't installed yet — see Install Server below.", auto_close_execution = false },
+    { name = "Start Service", command = { linux_generic = """
 u=sshd; systemctl cat sshd >/dev/null 2>&1 || u=ssh
 sudo systemctl start "$u" && systemctl status "$u" --no-pager | head -5
-""", description = "Turn the server on right now. This lasts until reboot — starting and surviving a reboot are two different switches. Pair with Enable on Boot to make it permanent.", auto_close_execution = false },
-    { name = "Enable on Boot", command = """
+""", linux_alpine = "sudo rc-service sshd start && rc-service sshd status", linux_termux = """
+sshd && echo "✅ sshd listens on port 8022. From another machine: ssh -p 8022 <this phone's IP>. Log in with a key, or set a password once with passwd."
+""", linux_void = """
+if [ -e /var/service/sshd ]; then sudo sv -v up sshd
+else echo "On Void a service runs once it is enabled: Enable on Boot starts sshd now and at every boot."
+fi
+""" }, description = "Turn the server on right now. This lasts until reboot — starting and surviving a reboot are two different switches. Pair with Enable on Boot to make it permanent.", auto_close_execution = false },
+    { name = "Enable on Boot", command = { linux_generic = """
 u=sshd; systemctl cat sshd >/dev/null 2>&1 || u=ssh
 sudo systemctl enable "$u"
-""", description = "The other switch: makes SSH start automatically after every reboot. Enable does NOT start it now — that's what Start is for (or use both, once you know the difference).", auto_close_execution = false },
-    { name = "Restart Service", command = """
+""", linux_alpine = "sudo rc-update add sshd default", linux_nixos = """
+echo "On NixOS, services.openssh.enable = true; in /etc/nixos/configuration.nix already starts sshd at every boot (see Install Server)."
+""", linux_termux = """
+echo "Termux has no boot of its own. To start sshd whenever Termux opens: pkg install termux-services, restart Termux, then run sv-enable sshd. To start it when the phone boots, add the Termux:Boot app."
+""", linux_void = """
+if [ -e /var/service/sshd ]; then echo "✅ Already enabled."
+else sudo ln -s /etc/sv/sshd /var/service/ && echo "✅ Enabled. runit starts sshd now, and at every boot."
+fi
+""" }, description = "The other switch: makes SSH start automatically after every reboot. Enable does NOT start it now — that's what Start is for (or use both, once you know the difference).", auto_close_execution = false },
+    { name = "Restart Service", command = { linux_generic = """
 u=sshd; systemctl cat sshd >/dev/null 2>&1 || u=ssh
 sudo systemctl restart "$u" && echo "Restarted. Existing sessions survive a restart — only new logins use the new config."
-""", description = "Apply config changes. Run Validate Config (📝 cell) FIRST — restarting into a broken sshd_config on a remote box is how lockouts happen.", auto_close_execution = false },
-    { name = "🚨 Stop Service", danger = true, command = """
+""", linux_alpine = """
+sudo rc-service sshd restart && echo "Restarted. Existing sessions survive a restart — only new logins use the new config."
+""", linux_termux = """
+# Only the listener named in the pid file: the sshd behind each session keeps running.
+p="$PREFIX/var/run/sshd.pid"
+[ -f "$p" ] && kill "$(cat "$p")" 2>/dev/null && sleep 1
+sshd && echo "Restarted. Existing sessions survive a restart — only new logins use the new config."
+""", linux_void = """
+sudo sv restart sshd && echo "Restarted. Existing sessions survive a restart — only new logins use the new config."
+""" }, description = "Apply config changes. Run Validate Config (📝 cell) FIRST — restarting into a broken sshd_config on a remote box is how lockouts happen.", auto_close_execution = false },
+    { name = "🚨 Stop Service", danger = true, command = { linux_generic = """
 u=sshd; systemctl cat sshd >/dev/null 2>&1 || u=ssh
 sudo systemctl stop "$u"
-""", description = "Shut the door. Existing connections stay alive; new ones are refused. If you're connected over SSH right now, your session survives — but you won't get a second one.", auto_close_execution = false },
-    { name = "Install Server", command = { linux_debian = "sudo apt install openssh-server", linux_arch = "sudo pacman -S openssh", linux_fedora = "sudo dnf install openssh-server", linux_suse = "sudo zypper install openssh", linux_void = "sudo xbps-install -S openssh", linux_generic = """
-if command -v apt >/dev/null; then sudo apt install openssh-server
-elif command -v dnf >/dev/null; then sudo dnf install openssh-server
-elif command -v pacman >/dev/null; then sudo pacman -S openssh
-elif command -v xbps-install >/dev/null; then sudo xbps-install -S openssh
-else echo "❓ No known package manager found — install the OpenSSH server with your distro's own tool."
+""", linux_alpine = "sudo rc-service sshd stop", linux_termux = """
+# Only the listener named in the pid file: the sshd behind each session keeps running.
+p="$PREFIX/var/run/sshd.pid"
+if [ -f "$p" ] && kill "$(cat "$p")" 2>/dev/null; then echo "Stopped. Existing sessions stay alive."
+else echo "sshd is not running."
+fi
+""", linux_void = "sudo sv -v down sshd" }, description = "Shut the door. Existing connections stay alive; new ones are refused. If you're connected over SSH right now, your session survives — but you won't get a second one.", auto_close_execution = false },
+    { name = "Install Server", command = { linux_debian = "sudo apt install openssh-server", linux_arch = "sudo pacman -S openssh", linux_fedora = "sudo dnf install openssh-server", linux_suse = "sudo zypper install openssh", linux_void = "sudo xbps-install -S openssh", linux_alpine = "sudo apk add openssh-server", linux_termux = "pkg install openssh", linux_nixos = """
+echo "On NixOS the server is part of your system config. Add services.openssh.enable = true; to /etc/nixos/configuration.nix, then run: sudo nixos-rebuild switch"
+""", linux_immutable = """
+if [ -e /usr/lib/systemd/system/sshd.service ] || [ -e /usr/lib/systemd/system/ssh.service ]; then echo "✅ The OpenSSH server is part of this system already. Start it, then Enable on Boot."
+else echo "❓ This system has no OpenSSH server. Layer it with your system's tool (rpm-ostree install openssh-server, or on openSUSE transactional-update pkg install openssh-server), then reboot."
 fi
 """ }, description = "Installs the OpenSSH server (the client is usually preinstalled). After installing: Start, then Enable on Boot, then open the firewall (🧱 cell).", auto_close_execution = false }
 ]
@@ -126,12 +167,20 @@ items = [
     { name = "Edit Server Config", command = "sudo -e /etc/ssh/sshd_config", description = "Opens the server rulebook via sudoedit: it copies the file to a temp location, runs your editor WITHOUT root, and installs the result back. Safer than 'sudo nano' — your editor and its plugins never run as root." },
     { name = "Validate Config", command = "sudo sshd -t && echo '✅ sshd_config is valid.'", description = "The anti-lockout move. sshd checks the whole config and prints exactly what's wrong, without touching the running daemon. Make this reflex: edit → validate → restart. Silence plus the checkmark means you're safe.", auto_close_execution = false },
     { name = "Effective Settings", command = "sudo sshd -T | grep -Ei '^(port|passwordauthentication|permitrootlogin|pubkeyauthentication) '", description = "What the daemon ACTUALLY resolved — defaults, includes and overrides all flattened. When 'but I changed the config!' strikes, this is the truth; the file shows what you wrote, sshd -T shows what won.", auto_close_execution = false },
-    { name = "Watch Auth Log", command = """
+    { name = "Watch Auth Log", command = { linux_generic = """
 u=sshd; systemctl cat sshd >/dev/null 2>&1 || u=ssh
 if [ -f /var/log/auth.log ]; then sudo tail -f /var/log/auth.log
 else sudo journalctl -fu "$u"
 fi
-""", description = "Live feed of every login attempt — successes, failures, and the internet's background noise of bots guessing passwords. Debian logs to auth.log, Fedora/Arch to the journal; this picks the right one. Ctrl+C stops watching.", auto_close_execution = false },
+""", linux_alpine = """
+if [ -f /var/log/messages ]; then sudo tail -f /var/log/messages
+else echo "No system log yet. Start it with: sudo rc-service syslog start (and sudo rc-update add syslog boot to keep it)."
+fi
+""", linux_termux = "logcat -s 'sshd:*' 'syslog:*'", linux_void = """
+if [ -d /var/log/socklog/secure ]; then sudo tail -f /var/log/socklog/secure/current
+else echo "No system log yet: Void keeps none until you add one. Install it with: sudo xbps-install -S socklog-void, then enable it with: sudo ln -s /etc/sv/socklog-unix /etc/sv/nanoklogd /var/service/"
+fi
+""" }, description = "Live feed of every login attempt — successes, failures, and the internet's background noise of bots guessing passwords. Debian logs to auth.log, Fedora/Arch to the journal; this picks the right one. Ctrl+C stops watching.", auto_close_execution = false },
     { name = "Fail2ban Status", command = """
 if command -v fail2ban-client >/dev/null; then sudo fail2ban-client status sshd
 else echo "fail2ban isn't installed. It watches the auth log and bans IPs that keep failing — install it from the 🧰 Toolbox cell."
@@ -324,20 +373,23 @@ done
 echo ""
 echo "ssh/scp/ssh-keygen = client · sshd = server · ufw OR firewall-cmd is enough (they're alternatives)."
 """, description = "One line per tool: present or missing. Run this first on a fresh machine — it tells you which install items below you actually need, and explains which ❌ marks are fine to ignore.", auto_close_execution = false },
-    { name = "Install Client Tools", command = { linux_debian = "sudo apt install openssh-client rsync", linux_arch = "sudo pacman -S openssh rsync", linux_fedora = "sudo dnf install openssh-clients rsync", linux_suse = "sudo zypper install openssh rsync", linux_void = "sudo xbps-install -S openssh rsync", linux_generic = """
-if command -v apt >/dev/null; then sudo apt install openssh-client rsync
-elif command -v dnf >/dev/null; then sudo dnf install openssh-clients rsync
-elif command -v pacman >/dev/null; then sudo pacman -S openssh rsync
-elif command -v xbps-install >/dev/null; then sudo xbps-install -S openssh rsync
-else echo "❓ No known package manager found — install the OpenSSH client and rsync with your distro's own tool."
-fi
-""" }, description = "The outbound kit: ssh, scp, ssh-keygen, ssh-copy-id and rsync. Usually preinstalled on desktops, often missing in containers and minimal images.", auto_close_execution = false },
-    { name = "Install Fail2ban", command = { linux_debian = "sudo apt install fail2ban", linux_arch = "sudo pacman -S fail2ban", linux_fedora = "sudo dnf install fail2ban", linux_suse = "sudo zypper install fail2ban", linux_void = "sudo xbps-install -S fail2ban", linux_generic = """
-if command -v apt >/dev/null; then sudo apt install fail2ban
-elif command -v dnf >/dev/null; then sudo dnf install fail2ban
-elif command -v pacman >/dev/null; then sudo pacman -S fail2ban
-elif command -v xbps-install >/dev/null; then sudo xbps-install -S fail2ban
-else echo "❓ No known package manager found — install fail2ban with your distro's own tool."
-fi
+    { name = "Install Client Tools", command = { linux_debian = "sudo apt install openssh-client rsync", linux_arch = "sudo pacman -S openssh rsync", linux_fedora = "sudo dnf install openssh-clients rsync", linux_suse = "sudo zypper install openssh rsync", linux_void = "sudo xbps-install -S openssh rsync", linux_alpine = "sudo apk add openssh-client rsync", linux_termux = "pkg install openssh rsync", linux_nixos = """
+# Into your user profile, one at a time so one failure doesn't stop the rest.
+# A profile built by nix-env (manifest.nix) refuses nix profile, so use nix-env there.
+use_env=""
+for p in "$HOME/.nix-profile" "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profile"; do
+    [ -f "$p/manifest.nix" ] && use_env=1
+done
+for tool in openssh rsync; do
+    if [ -n "$use_env" ]; then nix-env -iA "nixos.$tool"
+    else nix --extra-experimental-features 'nix-command flakes' profile install "nixpkgs#$tool"
+    fi || miss="$miss $tool"
+done
+[ -z "$miss" ] && echo "✅ Client tools ready." || { echo "❗ Missing:$miss"; exit 1; }
+""", linux_immutable = "brew install openssh rsync" }, description = "The outbound kit: ssh, scp, ssh-keygen, ssh-copy-id and rsync. Usually preinstalled on desktops, often missing in containers and minimal images.", auto_close_execution = false },
+    { name = "Install Fail2ban", command = { linux_debian = "sudo apt install fail2ban", linux_arch = "sudo pacman -S fail2ban", linux_fedora = "sudo dnf install fail2ban", linux_suse = "sudo zypper install fail2ban", linux_void = "sudo xbps-install -S fail2ban", linux_alpine = "sudo apk add fail2ban", linux_termux = "echo 'Fail2ban needs root and a firewall; it does not run on Android.'", linux_nixos = """
+echo "On NixOS fail2ban is part of your system config. Add services.fail2ban.enable = true; to /etc/nixos/configuration.nix, then run: sudo nixos-rebuild switch"
+""", linux_immutable = """
+echo "Fail2ban is a system service, which brew cannot install. Layer it with your system's tool (rpm-ostree install fail2ban, or on openSUSE transactional-update pkg install fail2ban), then reboot."
 """ }, description = "The night watchman for internet-facing servers: reads the auth log, bans IPs that keep failing. Install it, start it, then watch the ban count in 📝 Fail2ban Status with grim satisfaction.", auto_close_execution = false }
 ]
