@@ -1,14 +1,12 @@
 package host
 
 import (
-	"maps"
 	"os"
 	"runtime"
-	"slices"
 	"strings"
 	"sync"
 
-	"github.com/lucky7xz/drako/internal/profile"
+	"github.com/lucky7xz/drako/internal/registry"
 )
 
 // Platform detection for per-platform command variants: which variant key
@@ -37,45 +35,50 @@ func isImmutable() bool {
 	return false
 }
 
-// Targets is the profile variant keys that describe this machine, most
-// specific first (see profile.VariantKeys). Asked once per process: the host
+// Targets is this machine's chain: the platform keys to try, most specific
+// first, ending where the registry says. Asked once per process: the host
 // cannot change under us.
 var Targets = sync.OnceValue(detectRuntimeTargets)
 
-// detectRuntimeTargets lists the variant keys to try, most specific first.
-// An immutable host prepends linux_immutable: brew replaces its package
-// manager, but it is still a Fedora or Arch box underneath, so the base key
-// stays in the chain for every cell that isn't installing something.
+// detectRuntimeTargets builds the chain. An immutable host puts
+// linux_immutable in front: brew replaces its package manager, but it is
+// still a Fedora or Arch box underneath, so the base distro's chain follows
+// for every cell that isn't installing something.
 func detectRuntimeTargets() []string {
 	switch runtime.GOOS {
 	case "windows":
-		return []string{"windows"}
+		return registry.Platform.Chain("windows")
 	case "darwin":
-		return []string{"macos"}
+		return registry.Platform.Chain("macos")
 	case "linux":
-		base := detectLinuxDistro()
+		chain := registry.Platform.Chain(detectLinuxDistro())
 		if isImmutable() {
-			return []string{immutableKey, base}
+			return append([]string{immutableKey}, chain...)
 		}
-		return []string{base}
+		return chain
 	default:
-		return []string{"linux_generic"}
+		return registry.Platform.Chain("linux_generic")
 	}
 }
+
+// osReleasePath is where the distro describes itself; a variable so tests
+// can point it elsewhere.
+var osReleasePath = "/etc/os-release"
 
 // detectLinuxDistro identifies the base distro. Termux (Android) is not
 // special-cased: it lands on a Debian key or the generic fallback, and the
 // only thing wrong there is sudo, which the Sudo Switch strips.
 func detectLinuxDistro() string {
-	data, err := os.ReadFile("/etc/os-release")
+	data, err := os.ReadFile(osReleasePath)
 	if err != nil {
 		return "linux_generic"
 	}
 	return distroFromOSRelease(string(data))
 }
 
-// distroFromOSRelease matches ID, then each ID_LIKE entry, by prefix in a fixed
-// family order: a URL or name that holds another family's keyword never decides.
+// distroFromOSRelease matches ID, then each ID_LIKE entry, by prefix against
+// the registry's distro keys in registry order: a URL or name that holds
+// another family's keyword never decides.
 func distroFromOSRelease(data string) string {
 	fields := map[string]string{}
 	for _, line := range strings.Split(data, "\n") {
@@ -83,12 +86,11 @@ func distroFromOSRelease(data string) string {
 			fields[k] = strings.ToLower(strings.Trim(v, `"'`))
 		}
 	}
-	families := slices.Sorted(maps.Keys(profile.DistroKeywords))
 	for _, id := range append([]string{fields["ID"]}, strings.Fields(fields["ID_LIKE"])...) {
-		for _, key := range families {
-			for _, kw := range profile.DistroKeywords[key] {
+		for _, key := range registry.Platform {
+			for _, kw := range key.IDs {
 				if id != "" && strings.HasPrefix(id, kw) {
-					return key
+					return key.Name
 				}
 			}
 		}

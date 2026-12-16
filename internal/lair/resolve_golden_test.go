@@ -19,11 +19,13 @@ var updateGolden = flag.Bool("update", false, "rewrite testdata golden files")
 // goldenChains is every chain host can hand the loader today, written out by
 // hand: the golden pins resolution, so it must not follow the code it pins.
 var goldenChains = [][]string{
-	{"linux_debian"}, {"linux_arch"}, {"linux_fedora"}, {"linux_suse"},
-	{"linux_void"}, {"linux_nixos"}, {"linux_generic"},
-	{"linux_immutable", "linux_debian"}, {"linux_immutable", "linux_arch"},
-	{"linux_immutable", "linux_fedora"}, {"linux_immutable", "linux_suse"},
-	{"linux_immutable", "linux_void"}, {"linux_immutable", "linux_nixos"},
+	{"linux_debian", "linux_generic"}, {"linux_arch", "linux_generic"},
+	{"linux_fedora", "linux_generic"}, {"linux_suse", "linux_generic"},
+	{"linux_void", "linux_generic"}, {"linux_nixos", "linux_generic"},
+	{"linux_generic"},
+	{"linux_immutable", "linux_debian", "linux_generic"}, {"linux_immutable", "linux_arch", "linux_generic"},
+	{"linux_immutable", "linux_fedora", "linux_generic"}, {"linux_immutable", "linux_suse", "linux_generic"},
+	{"linux_immutable", "linux_void", "linux_generic"}, {"linux_immutable", "linux_nixos", "linux_generic"},
 	{"linux_immutable", "linux_generic"},
 	{"macos"}, {"windows"},
 }
@@ -69,9 +71,9 @@ func TestResolutionGolden(t *testing.T) {
 		if i == 7 || i == 14 {
 			header.WriteString("| ")
 		}
-		label := short(chain[len(chain)-1])
-		if len(chain) > 1 {
-			label = "i+" + label
+		label := short(chain[0])
+		if chain[0] == "linux_immutable" {
+			label = "i+" + short(chain[1])
 		}
 		fmt.Fprintf(&header, "%-7s", label)
 	}
@@ -172,14 +174,14 @@ func writeDeckGolden(t *testing.T, b *strings.Builder, name string, raw []byte) 
 	}
 }
 
-// landedOn names the key whose text was picked: the first key of the chain,
-// then linux_generic, that holds it. Keys with identical text are told apart
+// landedOn names the key whose text was picked: the first key of the chain
+// that holds it. Keys with identical text are told apart
 // by chain order alone; that is enough, since they run the same thing.
 func landedOn(variants map[string]any, chain []string, text string) string {
 	if text == "" {
 		return "-"
 	}
-	for _, k := range append(slices.Clone(chain), "linux_generic") {
+	for _, k := range chain {
 		if s, _ := variants[k].(string); s == text {
 			return short(k)
 		}

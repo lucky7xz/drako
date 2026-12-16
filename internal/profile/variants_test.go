@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/BurntSushi/toml"
+	"github.com/lucky7xz/drako/internal/registry"
 )
 
 // pinned is the platform chain decodeProfile resolves for.
@@ -12,11 +13,11 @@ var pinned []string
 
 func pinPlatform(t *testing.T, target string) {
 	t.Helper()
-	pinPlatformChain(t, target)
+	pinPlatformChain(t, registry.Platform.Chain(target)...)
 }
 
 // pinPlatformChain pins the whole resolution chain, most specific first —
-// what an immutable host produces (linux_immutable, then its base distro).
+// what an immutable host produces (linux_immutable, then its base distro's chain).
 func pinPlatformChain(t *testing.T, targets ...string) {
 	t.Helper()
 	orig := pinned

@@ -25,6 +25,9 @@ func TestEmbeddedCoreDeckResolvesEverywhere(t *testing.T) {
 	for _, target := range targets {
 		t.Run(target, func(t *testing.T) {
 			pinPlatform(t, target)
+			if target == "linux_immutable" { // on an unknown base
+				pinPlatformChain(t, target, "linux_generic")
+			}
 			p, err := decodeFor(string(deck))
 			if err != nil {
 				t.Fatalf("core deck does not parse: %v", err)

@@ -1,0 +1,71 @@
+// Package registry defines every key drako knows, one keyset per leg: its
+// name, how a machine is found to have it, and the key to try after it.
+// Decks, check, detection and resolution all read it; none keeps a list of
+// its own.
+package registry
+
+// Groups of platform keys. A distro key names a Linux family and its native
+// package manager; an OS key names an operating system as a whole.
+const (
+	Distro = "distro"
+	OS     = "os"
+)
+
+// Key is one value on a leg.
+type Key struct {
+	Name  string   // as decks write it: "linux_debian"
+	Group string   // Distro or OS
+	IDs   []string // the /etc/os-release ids that select it, matched by prefix
+	Next  string   // the key to try after it; "" ends the chain
+}
+
+// Keyset is all keys of one leg.
+type Keyset []Key
+
+// Platform is the platform keyset, sorted by name. Detection tries distro
+// keys in this order. linux_immutable has no ids: host finds it from the
+// filesystem and puts it in front of the chain.
+var Platform = Keyset{
+	{Name: "linux_arch", Group: Distro, IDs: []string{"arch", "manjaro", "endeavouros", "cachy", "garuda", "omarchy"}, Next: "linux_generic"},
+	{Name: "linux_debian", Group: Distro, IDs: []string{"debian", "ubuntu", "pop", "mint", "kali", "mx", "zorin", "elementary", "neon"}, Next: "linux_generic"},
+	{Name: "linux_fedora", Group: Distro, IDs: []string{"fedora", "rhel", "centos", "nobara"}, Next: "linux_generic"},
+	{Name: "linux_generic", Group: OS},
+	{Name: "linux_immutable", Group: Distro},
+	{Name: "linux_nixos", Group: Distro, IDs: []string{"nixos"}, Next: "linux_generic"},
+	{Name: "linux_suse", Group: Distro, IDs: []string{"suse", "opensuse", "sles"}, Next: "linux_generic"},
+	{Name: "linux_void", Group: Distro, IDs: []string{"void"}, Next: "linux_generic"},
+	{Name: "macos", Group: OS},
+	{Name: "windows", Group: OS},
+}
+
+// Names lists the keyset's names, in its order.
+func (ks Keyset) Names() []string {
+	names := make([]string, len(ks))
+	for i, k := range ks {
+		names[i] = k.Name
+	}
+	return names
+}
+
+// Find returns the key called name.
+func (ks Keyset) Find(name string) (Key, bool) {
+	for _, k := range ks {
+		if k.Name == name {
+			return k, true
+		}
+	}
+	return Key{}, false
+}
+
+// Chain is name, then each next in turn: the keys to try, most specific
+// first. A name the keyset lacks is a chain of its own.
+func (ks Keyset) Chain(name string) []string {
+	chain := []string{name}
+	for k, ok := ks.Find(name); ok && k.Next != ""; k, ok = ks.Find(k.Next) {
+		chain = append(chain, k.Next)
+		if len(chain) > len(ks) {
+			break // a loop in the nexts; the registry test refuses one
+		}
+	}
+	return chain
+}

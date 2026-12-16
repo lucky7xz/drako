@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/lucky7xz/drako/internal/profile"
+	"github.com/lucky7xz/drako/internal/registry"
 )
 
 // pinMarkers swaps the immutability probes for paths a test controls.
@@ -47,8 +47,9 @@ func TestIsImmutableFalseWithoutMarkers(t *testing.T) {
 	}
 }
 
-// The immutable key is an override, not a replacement: the base distro stays
-// in the chain so cells that aren't installing anything still resolve.
+// The immutable key is an override, not a replacement: it goes in front of
+// the base distro's chain, so cells that aren't installing anything still
+// resolve.
 func TestDetectRuntimeTargetsChain(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("chain shape is linux-specific")
@@ -56,10 +57,12 @@ func TestDetectRuntimeTargetsChain(t *testing.T) {
 
 	pinMarkers(t, filepath.Join(t.TempDir(), "absent"))
 	plain := detectRuntimeTargets()
-	if len(plain) != 1 {
-		t.Fatalf("plain host targets = %v, want just the base distro", plain)
+	if want := registry.Platform.Chain(plain[0]); !slices.Equal(plain, want) {
+		t.Fatalf("plain host targets = %v, want the base distro's chain %v", plain, want)
 	}
-	base := plain[0]
+	if plain[len(plain)-1] != "linux_generic" {
+		t.Errorf("plain host targets = %v, want them to end in linux_generic", plain)
+	}
 
 	dir := t.TempDir()
 	marker := filepath.Join(dir, "ostree-booted")
@@ -69,9 +72,19 @@ func TestDetectRuntimeTargetsChain(t *testing.T) {
 	pinMarkers(t, marker)
 
 	got := detectRuntimeTargets()
-	want := []string{immutableKey, base}
-	if len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
+	if want := append([]string{immutableKey}, plain...); !slices.Equal(got, want) {
 		t.Errorf("immutable host targets = %v, want %v", got, want)
+	}
+}
+
+// No /etc/os-release at all: the generic fallback.
+func TestDistroWithoutOSRelease(t *testing.T) {
+	orig := osReleasePath
+	osReleasePath = filepath.Join(t.TempDir(), "absent")
+	t.Cleanup(func() { osReleasePath = orig })
+
+	if got := detectLinuxDistro(); got != "linux_generic" {
+		t.Errorf("detectLinuxDistro() without os-release = %q, want linux_generic", got)
 	}
 }
 
@@ -86,12 +99,12 @@ func TestTermuxIsNotSpecialCased(t *testing.T) {
 	}
 }
 
-// Whatever this package can answer must be a key profiles may use.
-func TestTargetsUseOnlyProfileVariantKeys(t *testing.T) {
-	known := profile.VariantKeys()
+// Whatever this package can answer must be a registry key.
+func TestTargetsUseOnlyRegistryKeys(t *testing.T) {
+	known := registry.Platform.Names()
 	for _, key := range []string{immutableKey, "linux_generic", "macos", "windows"} {
 		if !slices.Contains(known, key) {
-			t.Errorf("host can answer %q, which is not a profile variant key", key)
+			t.Errorf("host can answer %q, which is not a registry key", key)
 		}
 	}
 }

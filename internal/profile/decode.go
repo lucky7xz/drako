@@ -13,9 +13,10 @@ import (
 )
 
 // Decode decodes a profile file the way the loader does: err is a TOML
-// error, problems what validate rejects. targets are the platform's
-// variant keys, most specific first; each command becomes the text written
-// for them. A caller that only validates passes nil.
+// error, problems what validate rejects. targets is the platform's chain
+// (host.Targets), most specific first; each command becomes the text written
+// for the first key of it that has one. A caller that only validates passes
+// nil.
 func Decode(raw []byte, targets []string) (pf File, problems []string, err error) {
 	var written rawProfile
 	meta, err := toml.Decode(string(raw), &written)
@@ -142,14 +143,12 @@ func findKeyLine(raw []byte, key string) int {
 //   command = "echo same everywhere"
 //   command = { linux_debian = "apt ...", linux_arch = "pacman ...", macos = "brew ..." }
 //
-// Keys come from a closed vocabulary (linux_debian, linux_arch, linux_fedora,
-// linux_suse, linux_void, linux_nixos, linux_immutable, linux_generic, macos,
-// windows). Keys are tried most specific first, then linux_generic: on an
-// image-managed host that is linux_immutable, then the base distro, so only
-// cells that install something need the immutable variant. No match: the
-// command stays empty (the cell renders, Enter reports "no command
-// configured") and a note naming the available variants is appended to the
-// description.
+// Keys come from a closed set, registry.Platform. They are tried in chain
+// order, which the registry decides: on an image-managed host
+// linux_immutable, then the base distro, then linux_generic, so only cells
+// that install something need the immutable variant. No match: the command
+// stays empty (the cell renders, Enter reports "no command configured") and
+// a note naming the available variants is appended to the description.
 
 // commandText is a command as written in a profile: plain text, or one text
 // per platform.
@@ -180,8 +179,8 @@ func parseCommandText(v any) (commandText, error) {
 	}
 }
 
-// pick chooses the text for targets, the platform's variant keys, most
-// specific first. A table with no variant for them yields no command and a
+// pick chooses the text for the first key of targets, the platform's chain,
+// that has one. A table with no variant for them yields no command and a
 // note saying so. With no targets at all nothing is picked and nothing noted:
 // enough for callers that only validate.
 func (c commandText) pick(targets []string) (cmd string, note string) {
@@ -195,12 +194,6 @@ func (c commandText) pick(targets []string) (cmd string, note string) {
 		if v, ok := c.variants[target]; ok {
 			return v, ""
 		}
-	}
-	// The last target is the base platform, so it decides whether the
-	// generic Linux fallback applies.
-	base := targets[len(targets)-1]
-	if v, ok := c.variants["linux_generic"]; ok && strings.HasPrefix(base, "linux_") {
-		return v, ""
 	}
 	keys := make([]string, 0, len(c.variants))
 	for k := range c.variants {
