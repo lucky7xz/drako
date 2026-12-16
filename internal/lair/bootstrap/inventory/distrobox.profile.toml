@@ -307,45 +307,11 @@ else
     echo "❌ no container backend found (need podman or docker)"
 fi
 """, macos = "echo '🚫 distrobox is Linux-only.'", windows = "Write-Host '🚫 distrobox is Linux-only.'" }, auto_close_execution = false },
-    { name = "🧰 Install", description = "Installs distrobox plus podman (the backend it needs) if either is missing. Safe to run again later — it only adds what's not already there.", command = { linux_immutable = "brew install distrobox podman", linux_debian = "sudo apt update && sudo apt install -y distrobox podman", linux_arch = "sudo pacman -S --needed --noconfirm distrobox podman", linux_fedora = "sudo dnf install -y distrobox podman", linux_suse = "sudo zypper install -y distrobox podman", linux_void = "sudo xbps-install -Sy distrobox podman", linux_generic = """
-if command -v apt-get >/dev/null 2>&1; then
-    sudo apt-get update && sudo apt-get install -y distrobox podman
-elif command -v dnf >/dev/null 2>&1; then
-    sudo dnf install -y distrobox podman
-elif command -v pacman >/dev/null 2>&1; then
-    sudo pacman -S --needed --noconfirm distrobox podman
-elif command -v zypper >/dev/null 2>&1; then
-    sudo zypper install -y distrobox podman
-elif command -v xbps-install >/dev/null 2>&1; then
-    sudo xbps-install -Sy distrobox podman
-elif command -v apk >/dev/null 2>&1; then
-    sudo apk add distrobox podman
-else
-    echo "❓ No known package manager. Install by hand: https://distrobox.it/#installation"
-    exit 1
-fi
+    { name = "🧰 Install", description = "Installs distrobox plus podman (the backend it needs) if either is missing. Safe to run again later — it only adds what's not already there.", command = { linux_immutable = "brew install distrobox podman", linux_debian = "sudo apt update && sudo apt install -y distrobox podman", linux_arch = "sudo pacman -S --needed --noconfirm distrobox podman", linux_fedora = "sudo dnf install -y distrobox podman", linux_suse = "sudo zypper install -y distrobox podman", linux_void = "sudo xbps-install -Sy distrobox podman", linux_alpine = "sudo apk add distrobox podman", linux_termux = "echo '🚫 distrobox needs podman, which does not run on Android.'", linux_nixos = """
+echo "On NixOS distrobox and podman are part of your system config. Add virtualisation.podman.enable = true; and pkgs.distrobox to environment.systemPackages in /etc/nixos/configuration.nix, then run: sudo nixos-rebuild switch"
 """, macos = "echo '🚫 distrobox is Linux-only — no macOS support.'", windows = "Write-Host '🚫 distrobox is Linux-only — use WSL2 with a Linux distro instead.'" }, auto_close_execution = false },
-    { name = "🚨 Uninstall", danger = true, description = "Removes distrobox and podman from your system. Existing boxes and their container images are untouched by this — they just become unreachable until you reinstall.", command = { linux_immutable = "brew uninstall distrobox podman", linux_debian = "sudo apt remove -y distrobox podman", linux_arch = "sudo pacman -R --noconfirm distrobox podman", linux_fedora = "sudo dnf remove -y distrobox podman", linux_suse = "sudo zypper remove -y distrobox podman", linux_void = "sudo xbps-remove -y distrobox podman", linux_generic = """
-echo "🚨 This removes distrobox and podman. Existing boxes become unreachable until you reinstall."
-printf "Type CONFIRM to proceed: "
-read c
-[ "$c" != "CONFIRM" ] && { echo "Cancelled."; exit 1; }
-if command -v apt-get >/dev/null 2>&1; then
-    sudo apt-get remove -y distrobox podman
-elif command -v dnf >/dev/null 2>&1; then
-    sudo dnf remove -y distrobox podman
-elif command -v pacman >/dev/null 2>&1; then
-    sudo pacman -R --noconfirm distrobox podman
-elif command -v zypper >/dev/null 2>&1; then
-    sudo zypper remove -y distrobox podman
-elif command -v xbps-remove >/dev/null 2>&1; then
-    sudo xbps-remove -y distrobox podman
-elif command -v apk >/dev/null 2>&1; then
-    sudo apk del distrobox podman
-else
-    echo "❓ No known package manager. Remove by hand."
-    exit 1
-fi
+    { name = "🚨 Uninstall", danger = true, description = "Removes distrobox and podman from your system. Existing boxes and their container images are untouched by this — they just become unreachable until you reinstall.", command = { linux_immutable = "brew uninstall distrobox podman", linux_debian = "sudo apt remove -y distrobox podman", linux_arch = "sudo pacman -R --noconfirm distrobox podman", linux_fedora = "sudo dnf remove -y distrobox podman", linux_suse = "sudo zypper remove -y distrobox podman", linux_void = "sudo xbps-remove -y distrobox podman", linux_alpine = "sudo apk del distrobox podman", linux_termux = "echo '🚫 Nothing to uninstall — distrobox never installs on Termux.'", linux_nixos = """
+echo "On NixOS distrobox and podman leave with your system config: remove virtualisation.podman.enable and pkgs.distrobox from /etc/nixos/configuration.nix, then run: sudo nixos-rebuild switch"
 """, macos = "echo '🚫 Nothing to uninstall — distrobox never installs on macOS.'", windows = "Write-Host '🚫 Nothing to uninstall on Windows.'" }, auto_close_execution = false },
     { name = "📚 Docs", description = "Opens distrobox's own documentation site.", command = { linux_generic = "drako open https://distrobox.it", macos = "drako open https://distrobox.it", windows = "drako open https://distrobox.it" }, auto_close_execution = true }
 ]

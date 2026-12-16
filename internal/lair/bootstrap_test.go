@@ -32,6 +32,20 @@ func TestEmbeddedSSHDeckResolvesOnLinux(t *testing.T) {
 	})
 }
 
+// jukebox carries macOS texts but no Windows ones.
+func TestEmbeddedJukeboxDeckResolves(t *testing.T) {
+	checkDeckResolves(t, "bootstrap/inventory/jukebox.profile.toml", slices.Concat(linuxTargets, []string{"macos"}), map[string]bool{
+		"🧰 Install cliamp": true, "🔌 No sound?": true, "🧩 Extras": true,
+	})
+}
+
+// distrobox says on macOS and Windows that it is Linux-only.
+func TestEmbeddedDistroboxDeckResolvesEverywhere(t *testing.T) {
+	checkDeckResolves(t, "bootstrap/inventory/distrobox.profile.toml", slices.Concat(linuxTargets, []string{"macos", "windows"}), map[string]bool{
+		"🧰 Install": true, "🚨 Uninstall": true,
+	})
+}
+
 // checkDeckResolves decodes the embedded deck at path for each target. Install
 // cells name their package manager, so an unknown distro (linux_generic) gets
 // none of them: drako says "no command" instead of guessing. Every other cell

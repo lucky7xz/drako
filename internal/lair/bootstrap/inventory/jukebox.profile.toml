@@ -165,22 +165,47 @@ elif command -v go >/dev/null; then
 else
   echo "❓ Needs brew or go. Prebuilt binaries: https://github.com/bjarneo/cliamp/releases"
 fi
-""", linux_generic = """
-if command -v brew >/dev/null; then
-  brew install bjarneo/cliamp/cliamp
-elif command -v go >/dev/null; then
-  echo "❗ Install the ALSA and codec headers with your package manager first —"
-  echo "   alsa-lib, flac, libvorbis, libogg, mpg123 (the -dev/-devel variants)."
-  go install github.com/bjarneo/cliamp@latest
-  echo "✅ Installed — add $(go env GOPATH)/bin to your PATH if it isn't there yet."
+""", linux_alpine = """
+if command -v go >/dev/null; then
+  sudo apk add gcc musl-dev pkgconf alsa-lib-dev flac-dev libvorbis-dev libogg-dev mpg123-dev
+  go install github.com/bjarneo/cliamp@latest &&
+    echo "✅ Installed — add $(go env GOPATH)/bin to your PATH if it isn't there yet."
 else
-  echo "❓ Needs brew or go. Prebuilt binaries: https://github.com/bjarneo/cliamp/releases"
+  echo "❓ Needs go: sudo apk add go. Homebrew does not run on Alpine."
 fi
+""", linux_termux = "echo '❗ cliamp does not build on Termux: two of its audio libraries have no Android backend.'", linux_nixos = """
+# Into your user profile, one at a time so one failure doesn't stop the rest.
+# A profile built by nix-env (manifest.nix) refuses nix profile, so use nix-env there.
+use_env=""
+for p in "$HOME/.nix-profile" "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profile"; do
+    [ -f "$p/manifest.nix" ] && use_env=1
+done
+for tool in cliamp; do
+    if [ -n "$use_env" ]; then nix-env -iA "nixos.$tool"
+    else nix --extra-experimental-features 'nix-command flakes' profile install "nixpkgs#$tool"
+    fi || miss="$miss $tool"
+done
+[ -z "$miss" ] && echo "✅ cliamp is ready." || { echo "❗ Missing:$miss"; exit 1; }
 """, macos = "brew install bjarneo/cliamp/cliamp" }, auto_close_execution = false },
 
-  { name = "🔌 No sound?", description = "Timer running, spectrum dancing, total silence? cliamp speaks ALSA, and PipeWire needs a bridge package to hear it. Example: 'sudo apt install pipewire-alsa', then start cliamp again. Still on PulseAudio? Then the package is pulseaudio-alsa on Arch, libasound2-plugins on Debian — install that one instead.", command = { linux_immutable = "echo '✅ The PipeWire ALSA bridge ships in the base image here — nothing to install.'", linux_debian = "sudo apt install -y pipewire-alsa", linux_fedora = "sudo dnf install -y pipewire-alsa", linux_arch = "sudo pacman -S --needed pipewire-alsa", linux_suse = "sudo zypper install -y pipewire-alsa", linux_void = "sudo xbps-install -Sy alsa-pipewire", linux_generic = "echo '❗ Install the ALSA bridge for your sound server: pipewire-alsa (PipeWire) or pulseaudio-alsa (PulseAudio).'", macos = "echo '🍏 macOS plays through CoreAudio — this one is a Linux-only fix.'" }, auto_close_execution = false },
+  { name = "🔌 No sound?", description = "Timer running, spectrum dancing, total silence? cliamp speaks ALSA, and PipeWire needs a bridge package to hear it. Example: 'sudo apt install pipewire-alsa', then start cliamp again. Still on PulseAudio? Then the package is pulseaudio-alsa on Arch, libasound2-plugins on Debian — install that one instead.", command = { linux_immutable = "echo '✅ The PipeWire ALSA bridge ships in the base image here — nothing to install.'", linux_debian = "sudo apt install -y pipewire-alsa", linux_fedora = "sudo dnf install -y pipewire-alsa", linux_arch = "sudo pacman -S --needed pipewire-alsa", linux_suse = "sudo zypper install -y pipewire-alsa", linux_void = "sudo xbps-install -Sy alsa-pipewire", linux_alpine = "sudo apk add pipewire-alsa", linux_termux = "echo '❗ cliamp does not build on Termux: two of its audio libraries have no Android backend. Nothing to fix here.'", linux_nixos = """
+echo "On NixOS the ALSA bridge is part of your system config. Add services.pipewire.alsa.enable = true; to /etc/nixos/configuration.nix, then run: sudo nixos-rebuild switch"
+""", macos = "echo '🍏 macOS plays through CoreAudio — this one is a Linux-only fix.'" }, auto_close_execution = false },
 
-  { name = "🧩 Extras", description = "Two optional companions: ffmpeg adds AAC, ALAC, Opus and WMA playback, yt-dlp adds YouTube, YouTube Music, SoundCloud and Bandcamp. Without them cliamp still plays MP3, FLAC, Ogg and WAV. Example: 'cliamp search \"blue monday\"' only works once yt-dlp is here. On Fedora and openSUSE this installs the patent-free ffmpeg build — the full one lives in RPM Fusion / Packman.", command = { linux_immutable = "brew install ffmpeg yt-dlp", linux_debian = "sudo apt install -y ffmpeg yt-dlp", linux_fedora = "sudo dnf install -y ffmpeg-free yt-dlp", linux_arch = "sudo pacman -S --needed ffmpeg yt-dlp", linux_suse = "sudo zypper install -y ffmpeg yt-dlp", linux_void = "sudo xbps-install -Sy ffmpeg yt-dlp", linux_generic = "echo '❗ Install ffmpeg and yt-dlp with your distro package manager.'", macos = "brew install ffmpeg yt-dlp" }, auto_close_execution = false },
+  { name = "🧩 Extras", description = "Two optional companions: ffmpeg adds AAC, ALAC, Opus and WMA playback, yt-dlp adds YouTube, YouTube Music, SoundCloud and Bandcamp. Without them cliamp still plays MP3, FLAC, Ogg and WAV. Example: 'cliamp search \"blue monday\"' only works once yt-dlp is here. On Fedora and openSUSE this installs the patent-free ffmpeg build — the full one lives in RPM Fusion / Packman.", command = { linux_immutable = "brew install ffmpeg yt-dlp", linux_debian = "sudo apt install -y ffmpeg yt-dlp", linux_fedora = "sudo dnf install -y ffmpeg-free yt-dlp", linux_arch = "sudo pacman -S --needed ffmpeg yt-dlp", linux_suse = "sudo zypper install -y ffmpeg yt-dlp", linux_void = "sudo xbps-install -Sy ffmpeg yt-dlp", linux_alpine = "sudo apk add ffmpeg yt-dlp", linux_termux = "echo '❗ cliamp does not build on Termux: two of its audio libraries have no Android backend. Its extras would have nothing to serve.'", linux_nixos = """
+# Into your user profile, one at a time so one failure doesn't stop the rest.
+# A profile built by nix-env (manifest.nix) refuses nix profile, so use nix-env there.
+use_env=""
+for p in "$HOME/.nix-profile" "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profile"; do
+    [ -f "$p/manifest.nix" ] && use_env=1
+done
+for tool in ffmpeg yt-dlp; do
+    if [ -n "$use_env" ]; then nix-env -iA "nixos.$tool"
+    else nix --extra-experimental-features 'nix-command flakes' profile install "nixpkgs#$tool"
+    fi || miss="$miss $tool"
+done
+[ -z "$miss" ] && echo "✅ Extras ready." || { echo "❗ Missing:$miss"; exit 1; }
+""", macos = "brew install ffmpeg yt-dlp" }, auto_close_execution = false },
 
 ]
 

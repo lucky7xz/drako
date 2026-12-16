@@ -47,14 +47,14 @@ inventory/distrobox.profile.toml: 16 variant tables, 0 plain
   C0     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      🧾 List
   C1     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      🚀 Upgrade
   C2.1   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      💻 Status
-  C2.2   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      🧰 Install
-  C2.3   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      🚨 Uninstall
+  C2.2   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      🧰 Install
+  C2.3   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    -      🚨 Uninstall
   C2.4   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    -      📚 Docs
 
 inventory/jukebox.profile.toml: 3 variant tables, 31 plain
-  B2.2   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      -      🧰 Install cliamp
-  B2.3   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      -      🔌 No sound?
-  B2.4   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      -      🧩 Extras
+  B2.2   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      -      🧰 Install cliamp
+  B2.3   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      -      🔌 No sound?
+  B2.4   deb    arch   fed    suse   void   nix    alp    tmx    -      | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      -      🧩 Extras
 
 inventory/ssh-101.profile.toml: 9 variant tables, 39 plain
   A0.1   gen    gen    gen    gen    void   gen    alp    tmx    gen    | gen    gen    gen    gen    void   gen    alp    gen    | -      -      -      Is It Running?
