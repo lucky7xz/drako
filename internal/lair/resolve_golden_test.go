@@ -29,13 +29,13 @@ var goldenChains = [][]string{
 	{"linux_immutable", "linux_void", "linux_generic"}, {"linux_immutable", "linux_nixos", "linux_generic"},
 	{"linux_immutable", "linux_alpine", "linux_generic"},
 	{"linux_immutable", "linux_generic"},
-	{"macos"}, {"windows"},
+	{"macos"}, {"windows"}, {"freebsd"},
 }
 
 var goldenShort = map[string]string{
 	"linux_debian": "deb", "linux_arch": "arch", "linux_fedora": "fed",
 	"linux_suse": "suse", "linux_void": "void", "linux_nixos": "nix",
-	"linux_alpine": "alp", "linux_termux": "tmx",
+	"linux_alpine": "alp", "linux_termux": "tmx", "freebsd": "bsd",
 	"linux_immutable": "imm", "linux_generic": "gen", "macos": "mac", "windows": "win",
 }
 
@@ -46,7 +46,7 @@ func newGroup(i int) bool {
 		switch chain[0] {
 		case "linux_immutable":
 			return "immutable"
-		case "macos", "windows":
+		case "macos", "windows", "freebsd":
 			return "os"
 		}
 		return "linux"

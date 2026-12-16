@@ -21,6 +21,7 @@ func TestEmbeddedCoreDeckResolvesEverywhere(t *testing.T) {
 	targets := []string{
 		"linux_debian", "linux_arch", "linux_fedora", "linux_void",
 		"linux_nixos", "linux_alpine", "linux_termux", "linux_immutable", "linux_generic", "macos", "windows",
+		// Not freebsd: shipped decks carry no freebsd texts until they are tested there.
 	}
 	for _, target := range targets {
 		t.Run(target, func(t *testing.T) {

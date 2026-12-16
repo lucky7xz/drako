@@ -90,6 +90,8 @@ func detectRuntimeTargets() []string {
 		return registry.Platform.Chain("windows")
 	case "darwin":
 		return registry.Platform.Chain("macos")
+	case "freebsd":
+		return registry.Platform.Chain("freebsd")
 	case "linux", "android": // a drako built in Termux reports android
 		chain := registry.Platform.Chain(detectLinuxDistro())
 		if isImmutable() {

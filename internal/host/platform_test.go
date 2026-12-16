@@ -258,7 +258,7 @@ func TestTermuxFromEnv(t *testing.T) {
 // Whatever this package can answer must be a registry key.
 func TestTargetsUseOnlyRegistryKeys(t *testing.T) {
 	known := registry.Platform.Names()
-	for _, key := range []string{immutableKey, "linux_generic", "linux_termux", "macos", "windows"} {
+	for _, key := range []string{immutableKey, "linux_generic", "linux_termux", "macos", "windows", "freebsd"} {
 		if !slices.Contains(known, key) {
 			t.Errorf("host can answer %q, which is not a registry key", key)
 		}

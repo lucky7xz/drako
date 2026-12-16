@@ -29,6 +29,7 @@ type Keyset []Key
 // filesystem and puts it in front of the chain. linux_termux has none either:
 // Termux has no os-release, and says so in its environment.
 var Platform = Keyset{
+	{Name: "freebsd", Group: OS},
 	{Name: "linux_alpine", Group: Distro, IDs: []string{"alpine"}, Probe: "apk", Next: "linux_generic"},
 	{Name: "linux_arch", Group: Distro, IDs: []string{"arch", "manjaro", "endeavouros", "cachy", "garuda", "omarchy"}, Probe: "pacman", Next: "linux_generic"},
 	{Name: "linux_debian", Group: Distro, IDs: []string{"debian", "ubuntu", "pop", "mint", "kali", "mx", "zorin", "elementary", "neon"}, Probe: "apt", Next: "linux_generic"},

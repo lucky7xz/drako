@@ -64,6 +64,7 @@ func TestChain(t *testing.T) {
 		"linux_generic":   {"linux_generic"},
 		"linux_immutable": {"linux_immutable"},
 		"macos":           {"macos"},
+		"freebsd":         {"freebsd"},
 		"plan9":           {"plan9"},
 	}
 	for name, want := range cases {
