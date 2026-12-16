@@ -165,14 +165,78 @@ func TestDetectRuntimeTargetsChain(t *testing.T) {
 	}
 }
 
-// No /etc/os-release at all: the generic fallback.
-func TestDistroWithoutOSRelease(t *testing.T) {
+// pinOSRelease points detection at an os-release a test writes; "" means
+// there is none.
+func pinOSRelease(t *testing.T, content string) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "os-release")
+	if content != "" {
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	orig := osReleasePath
-	osReleasePath = filepath.Join(t.TempDir(), "absent")
+	osReleasePath = path
 	t.Cleanup(func() { osReleasePath = orig })
+}
+
+// pinPath makes PATH one folder holding a fake executable for each name.
+func pinPath(t *testing.T, names ...string) {
+	t.Helper()
+	dir := t.TempDir()
+	for _, name := range names {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", dir)
+}
+
+// No /etc/os-release and no package manager: the generic fallback.
+func TestDistroWithoutOSRelease(t *testing.T) {
+	pinOSRelease(t, "")
+	pinPath(t)
 
 	if got := detectLinuxDistro(); got != "linux_generic" {
 		t.Errorf("detectLinuxDistro() without os-release = %q, want linux_generic", got)
+	}
+}
+
+// An os-release that names no family: the native package manager on PATH
+// decides, in registry order, and brew and nix never do.
+func TestDistroFromPath(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake executables are shell scripts")
+	}
+	pinOSRelease(t, "ID=fooos\n")
+	cases := []struct {
+		path []string
+		want string
+	}{
+		{[]string{"apt"}, "linux_debian"},
+		{[]string{"dnf"}, "linux_fedora"},
+		{[]string{"pacman"}, "linux_arch"},
+		{[]string{"zypper"}, "linux_suse"},
+		{[]string{"xbps-install"}, "linux_void"},
+		{[]string{"pacman", "apt"}, "linux_debian"}, // two: the order decides
+		{[]string{"brew", "nix"}, "linux_generic"},  // add-ons, never probed
+		{nil, "linux_generic"},
+	}
+	for _, c := range cases {
+		pinPath(t, c.path...)
+		if got := detectLinuxDistro(); got != c.want {
+			t.Errorf("PATH %v: got %s, want %s", c.path, got, c.want)
+		}
+	}
+}
+
+// os-release that names a family wins over whatever is on PATH.
+func TestOSReleaseBeatsPath(t *testing.T) {
+	pinOSRelease(t, "ID=fedora\n")
+	pinPath(t, "apt")
+
+	if got := detectLinuxDistro(); got != "linux_fedora" {
+		t.Errorf("got %s, want linux_fedora", got)
 	}
 }
 

@@ -44,6 +44,20 @@ func TestPlatformGroups(t *testing.T) {
 	}
 }
 
+// ProbeOrder names exactly the keys that have a probe.
+func TestProbeOrder(t *testing.T) {
+	for _, name := range ProbeOrder {
+		if k, ok := Platform.Find(name); !ok || k.Probe == "" {
+			t.Errorf("ProbeOrder names %q, which has no probe", name)
+		}
+	}
+	for _, k := range Platform {
+		if k.Probe != "" && !slices.Contains(ProbeOrder, k.Name) {
+			t.Errorf("%s has probe %q but is not in ProbeOrder", k.Name, k.Probe)
+		}
+	}
+}
+
 func TestChain(t *testing.T) {
 	cases := map[string][]string{
 		"linux_debian":    {"linux_debian", "linux_generic"},

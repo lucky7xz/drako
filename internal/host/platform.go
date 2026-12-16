@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/lucky7xz/drako/internal/proc"
 	"github.com/lucky7xz/drako/internal/registry"
 )
 
@@ -104,15 +105,31 @@ func detectRuntimeTargets() []string {
 // can point it elsewhere.
 var osReleasePath = "/etc/os-release"
 
-// detectLinuxDistro identifies the base distro. Termux (Android) is not
-// special-cased: it lands on a Debian key or the generic fallback, and the
-// only thing wrong there is sudo, which the Sudo Switch strips.
+// detectLinuxDistro identifies the base distro: from os-release, else from
+// the native package manager on PATH. Termux (Android) is not special-cased:
+// it has no os-release, so it lands on a Debian key by its apt or on the
+// generic fallback, and the only thing wrong there is sudo, which the Sudo
+// Switch strips.
 func detectLinuxDistro() string {
-	data, err := os.ReadFile(osReleasePath)
-	if err != nil {
-		return "linux_generic"
+	if data, err := os.ReadFile(osReleasePath); err == nil {
+		if key := distroFromOSRelease(string(data)); key != "linux_generic" {
+			return key
+		}
 	}
-	return distroFromOSRelease(string(data))
+	return distroFromPath()
+}
+
+// distroFromPath names the distro by the first native package manager found
+// on PATH, in registry.ProbeOrder; linux_generic when there is none.
+func distroFromPath() string {
+	for _, name := range registry.ProbeOrder {
+		if key, ok := registry.Platform.Find(name); ok {
+			if _, err := proc.LookPath(key.Probe); err == nil {
+				return key.Name
+			}
+		}
+	}
+	return "linux_generic"
 }
 
 // distroFromOSRelease matches ID, then each ID_LIKE entry, by prefix against
