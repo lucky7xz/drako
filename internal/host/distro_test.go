@@ -12,6 +12,17 @@ func TestDistroFromOSRelease(t *testing.T) {
 		"ID=\"opensuse-tumbleweed\"\nID_LIKE=\"opensuse suse\"\n":                    "linux_suse",
 		"ID=bazzite\nID_LIKE=\"fedora\"\nVARIANT_ID=bazzite-deck\n":                  "linux_fedora",
 		"ID=plan9\nNAME=\"popular archive\"\n":                                       "linux_generic",
+		// Mint's ID is linuxmint, which the "mint" keyword never matches by
+		// prefix: ID_LIKE decides, for Mint and LMDE alike.
+		"ID=linuxmint\nID_LIKE=\"ubuntu debian\"\n":   "linux_debian",
+		"ID=linuxmint\nID_LIKE=debian\n":              "linux_debian",
+		"ID=nobara\nID_LIKE=\"rhel centos fedora\"\n": "linux_fedora",
+		"ID=steamos\nID_LIKE=arch\n":                  "linux_arch",
+		"":                                            "linux_generic",
+		// Made up, to pin the order: ID before ID_LIKE, and ID_LIKE entries in
+		// the order written.
+		"ID=ubuntu\nID_LIKE=arch\n":       "linux_debian",
+		"ID=foo\nID_LIKE=\"suse arch\"\n": "linux_suse",
 	}
 	for content, want := range cases {
 		for range 200 { // map order must not matter
