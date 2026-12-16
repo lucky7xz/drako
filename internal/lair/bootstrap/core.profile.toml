@@ -288,7 +288,7 @@ for t in btop bmon clamav fzf tmux mpv fastfetch; do
 done
 [ -z "$miss" ] && echo "✅ All tools ready." || { echo "❗ Missing:$miss"; exit 1; }
 ''', linux_termux = '''
-for t in btop bmon clamav fzf duf tmux mpv fastfetch; do
+for t in bmon clamav fzf duf tmux mpv fastfetch; do
     pkg install -y "$t" || miss="$miss $t"
 done
 [ -z "$miss" ] && echo "✅ All tools ready." || { echo "❗ Missing:$miss"; exit 1; }
