@@ -22,10 +22,12 @@ var goldenChains = [][]string{
 	{"linux_debian", "linux_generic"}, {"linux_arch", "linux_generic"},
 	{"linux_fedora", "linux_generic"}, {"linux_suse", "linux_generic"},
 	{"linux_void", "linux_generic"}, {"linux_nixos", "linux_generic"},
+	{"linux_alpine", "linux_generic"}, {"linux_termux", "linux_generic"},
 	{"linux_generic"},
 	{"linux_immutable", "linux_debian", "linux_generic"}, {"linux_immutable", "linux_arch", "linux_generic"},
 	{"linux_immutable", "linux_fedora", "linux_generic"}, {"linux_immutable", "linux_suse", "linux_generic"},
 	{"linux_immutable", "linux_void", "linux_generic"}, {"linux_immutable", "linux_nixos", "linux_generic"},
+	{"linux_immutable", "linux_alpine", "linux_generic"},
 	{"linux_immutable", "linux_generic"},
 	{"macos"}, {"windows"},
 }
@@ -33,7 +35,23 @@ var goldenChains = [][]string{
 var goldenShort = map[string]string{
 	"linux_debian": "deb", "linux_arch": "arch", "linux_fedora": "fed",
 	"linux_suse": "suse", "linux_void": "void", "linux_nixos": "nix",
+	"linux_alpine": "alp", "linux_termux": "tmx",
 	"linux_immutable": "imm", "linux_generic": "gen", "macos": "mac", "windows": "win",
+}
+
+// newGroup reports whether chain i starts a new group of columns: plain
+// Linux, then immutable, then the other OSes.
+func newGroup(i int) bool {
+	group := func(chain []string) string {
+		switch chain[0] {
+		case "linux_immutable":
+			return "immutable"
+		case "macos", "windows":
+			return "os"
+		}
+		return "linux"
+	}
+	return i > 0 && group(goldenChains[i]) != group(goldenChains[i-1])
 }
 
 func short(key string) string {
@@ -68,7 +86,7 @@ func TestResolutionGolden(t *testing.T) {
 	var header strings.Builder
 	header.WriteString("#\n#        ")
 	for i, chain := range goldenChains {
-		if i == 7 || i == 14 {
+		if newGroup(i) {
 			header.WriteString("| ")
 		}
 		label := short(chain[0])
@@ -152,7 +170,7 @@ func writeDeckGolden(t *testing.T, b *strings.Builder, name string, raw []byte) 
 			var r strings.Builder
 			fmt.Fprintf(&r, "  %-6s ", addr)
 			for i, chain := range goldenChains {
-				if i == 7 || i == 14 {
+				if newGroup(i) {
 					r.WriteString("| ")
 				}
 				fmt.Fprintf(&r, "%-7s", landedOn(v, chain, text(i)))

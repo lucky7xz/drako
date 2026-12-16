@@ -166,9 +166,11 @@ func TestDetectRuntimeTargetsChain(t *testing.T) {
 }
 
 // pinOSRelease points detection at an os-release a test writes; "" means
-// there is none.
+// there is none. It also clears Termux's variable, so the test decides the
+// environment even when run inside Termux.
 func pinOSRelease(t *testing.T, content string) {
 	t.Helper()
+	t.Setenv("TERMUX_VERSION", "")
 	path := filepath.Join(t.TempDir(), "os-release")
 	if content != "" {
 		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
@@ -218,6 +220,7 @@ func TestDistroFromPath(t *testing.T) {
 		{[]string{"pacman"}, "linux_arch"},
 		{[]string{"zypper"}, "linux_suse"},
 		{[]string{"xbps-install"}, "linux_void"},
+		{[]string{"apk"}, "linux_alpine"},
 		{[]string{"pacman", "apt"}, "linux_debian"}, // two: the order decides
 		{[]string{"brew", "nix"}, "linux_generic"},  // add-ons, never probed
 		{nil, "linux_generic"},
@@ -240,21 +243,22 @@ func TestOSReleaseBeatsPath(t *testing.T) {
 	}
 }
 
-// Termux is no longer special-cased: it lands on a Debian key or the generic
-// fallback, where sudo is the only thing wrong and the Sudo Switch strips it.
-func TestTermuxIsNotSpecialCased(t *testing.T) {
+// Termux says so in its environment, and that beats both its own apt and
+// any os-release.
+func TestTermuxFromEnv(t *testing.T) {
+	pinOSRelease(t, "ID=debian\n")
+	pinPath(t, "apt")
 	t.Setenv("TERMUX_VERSION", "0.118.0")
-	t.Setenv("PREFIX", "/data/data/com.termux/files/usr")
 
-	if got := detectLinuxDistro(); got == "linux_termux" {
-		t.Errorf("detectLinuxDistro() = %q, want the base distro or linux_generic", got)
+	if got := detectLinuxDistro(); got != "linux_termux" {
+		t.Errorf("detectLinuxDistro() = %q, want linux_termux", got)
 	}
 }
 
 // Whatever this package can answer must be a registry key.
 func TestTargetsUseOnlyRegistryKeys(t *testing.T) {
 	known := registry.Platform.Names()
-	for _, key := range []string{immutableKey, "linux_generic", "macos", "windows"} {
+	for _, key := range []string{immutableKey, "linux_generic", "linux_termux", "macos", "windows"} {
 		if !slices.Contains(known, key) {
 			t.Errorf("host can answer %q, which is not a registry key", key)
 		}

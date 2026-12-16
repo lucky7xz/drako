@@ -3,62 +3,62 @@
 # Value: the key whose text runs; - = no command. Plain strings are only counted.
 # Chains: each key alone; i+ = linux_immutable in front of it.
 #
-#        deb    arch   fed    suse   void   nix    gen    | i+deb  i+arch i+fed  i+suse i+void i+nix  i+gen  | mac    win
+#        deb    arch   fed    suse   void   nix    alp    tmx    gen    | i+deb  i+arch i+fed  i+suse i+void i+nix  i+alp  i+gen  | mac    win
 
 core.profile.toml: 26 variant tables, 0 plain
-  A0     deb    arch   fed    suse   void   nix    gen    | imm    imm    imm    imm    imm    imm    imm    | mac    win    🔄 System Update
-  A1.1   deb    arch   fed    suse   void   nix    gen    | imm    imm    imm    imm    imm    imm    imm    | mac    win    Clean Packages
-  A1.2   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    Virus Scan (Home)
-  A2     gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    👀 Process Monitor
-  B0     gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🔎 File Finder
-  B1     gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🌐 Bandwidth
-  B2.1   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    System Info
-  B2.2   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    Disk Usage
-  B2.3   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    Weather
-  C0.1   gen    gen    gen    gen    gen    nix    gen    | imm    imm    imm    imm    imm    imm    imm    | mac    win    Install common tools
-  C0.2   deb    arch   fed    suse   void   nix    gen    | imm    imm    imm    imm    imm    imm    imm    | mac    win    Install micro
-  C0.3   deb    arch   fed    suse   void   nix    gen    | imm    imm    imm    imm    imm    imm    imm    | mac    win    Install Flatpak
-  C0.4   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    Install Bazaar
-  C0.5   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🃏 Summon '101 Series' Command Deck
-  C0.6   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🃏 Summon 'ggml' Command Deck
-  C0.7   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🃏 Summon Private Deck
-  C1     gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    📜 Open Shell Config
-  C2.1   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🔧 Edit config.toml
-  C2.2   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    📁 Browse config dir
-  C2.3   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    📌 Open Pivot
-  C2.4   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    📜 Open History Logs
-  C2.5   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    📜 Open Logs (Debug)
-  C2.6   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🚨 Sudo Switch
-  C2.7   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    Add drako to PATH
-  C2.8   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    Alias x=drako (<-- Recommended)
-  C2.9   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    Set micro as EDITOR (<-- Recommended)
+  A0     deb    arch   fed    suse   void   nix    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    🔄 System Update
+  A1.1   deb    arch   fed    suse   void   nix    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    Clean Packages
+  A1.2   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    Virus Scan (Home)
+  A2     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    👀 Process Monitor
+  B0     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🔎 File Finder
+  B1     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🌐 Bandwidth
+  B2.1   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    System Info
+  B2.2   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    Disk Usage
+  B2.3   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    Weather
+  C0.1   gen    gen    gen    gen    gen    nix    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    Install common tools
+  C0.2   deb    arch   fed    suse   void   nix    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    Install micro
+  C0.3   deb    arch   fed    suse   void   nix    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    Install Flatpak
+  C0.4   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    Install Bazaar
+  C0.5   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🃏 Summon '101 Series' Command Deck
+  C0.6   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🃏 Summon 'ggml' Command Deck
+  C0.7   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🃏 Summon Private Deck
+  C1     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    📜 Open Shell Config
+  C2.1   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🔧 Edit config.toml
+  C2.2   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    📁 Browse config dir
+  C2.3   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    📌 Open Pivot
+  C2.4   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    📜 Open History Logs
+  C2.5   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    📜 Open Logs (Debug)
+  C2.6   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🚨 Sudo Switch
+  C2.7   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    Add drako to PATH
+  C2.8   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    Alias x=drako (<-- Recommended)
+  C2.9   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    Set micro as EDITOR (<-- Recommended)
 
 inventory/distrobox.profile.toml: 16 variant tables, 0 plain
-  A0     gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🚪 Enter
-  A1     gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🛑 Stop
-  A2     gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🧪 Ephemeral
-  B0.1   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🐧 Ubuntu
-  B0.2   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🧢 Fedora
-  B0.3   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🔷 Arch
-  B0.4   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🎨 Custom image
-  B1     gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🚨 Delete
-  B2.1   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    📱 App
-  B2.2   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🧩 Binary
-  C0     gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🧾 List
-  C1     gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    🚀 Upgrade
-  C2.1   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    💻 Status
-  C2.2   deb    arch   fed    suse   void   gen    gen    | imm    imm    imm    imm    imm    imm    imm    | mac    win    🧰 Install
-  C2.3   deb    arch   fed    suse   void   gen    gen    | imm    imm    imm    imm    imm    imm    imm    | mac    win    🚨 Uninstall
-  C2.4   gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    | mac    win    📚 Docs
+  A0     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🚪 Enter
+  A1     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🛑 Stop
+  A2     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🧪 Ephemeral
+  B0.1   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🐧 Ubuntu
+  B0.2   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🧢 Fedora
+  B0.3   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🔷 Arch
+  B0.4   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🎨 Custom image
+  B1     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🚨 Delete
+  B2.1   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    📱 App
+  B2.2   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🧩 Binary
+  C0     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🧾 List
+  C1     gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    🚀 Upgrade
+  C2.1   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    💻 Status
+  C2.2   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    🧰 Install
+  C2.3   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    win    🚨 Uninstall
+  C2.4   gen    gen    gen    gen    gen    gen    gen    gen    gen    | gen    gen    gen    gen    gen    gen    gen    gen    | mac    win    📚 Docs
 
 inventory/jukebox.profile.toml: 3 variant tables, 31 plain
-  B2.2   deb    arch   fed    suse   void   gen    gen    | imm    imm    imm    imm    imm    imm    imm    | mac    -      🧰 Install cliamp
-  B2.3   deb    arch   fed    suse   void   gen    gen    | imm    imm    imm    imm    imm    imm    imm    | mac    -      🔌 No sound?
-  B2.4   deb    arch   fed    suse   void   gen    gen    | imm    imm    imm    imm    imm    imm    imm    | mac    -      🧩 Extras
+  B2.2   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      🧰 Install cliamp
+  B2.3   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      🔌 No sound?
+  B2.4   deb    arch   fed    suse   void   gen    gen    gen    gen    | imm    imm    imm    imm    imm    imm    imm    imm    | mac    -      🧩 Extras
 
 inventory/ssh-101.profile.toml: 3 variant tables, 45 plain
-  A0.6   deb    arch   fed    suse   void   gen    gen    | deb    arch   fed    suse   void   gen    gen    | -      -      Install Server
-  C2.2   deb    arch   fed    suse   void   gen    gen    | deb    arch   fed    suse   void   gen    gen    | -      -      Install Client Tools
-  C2.3   deb    arch   fed    suse   void   gen    gen    | deb    arch   fed    suse   void   gen    gen    | -      -      Install Fail2ban
+  A0.6   deb    arch   fed    suse   void   gen    gen    gen    gen    | deb    arch   fed    suse   void   gen    gen    gen    | -      -      Install Server
+  C2.2   deb    arch   fed    suse   void   gen    gen    gen    gen    | deb    arch   fed    suse   void   gen    gen    gen    | -      -      Install Client Tools
+  C2.3   deb    arch   fed    suse   void   gen    gen    gen    gen    | deb    arch   fed    suse   void   gen    gen    gen    | -      -      Install Fail2ban
 
 inventory/tmux-101.profile.toml: 0 variant tables, 11 plain

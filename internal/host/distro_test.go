@@ -19,6 +19,8 @@ func TestDistroFromOSRelease(t *testing.T) {
 		"ID=nobara\nID_LIKE=\"rhel centos fedora\"\n": "linux_fedora",
 		"ID=steamos\nID_LIKE=arch\n":                  "linux_arch",
 		"":                                            "linux_generic",
+		"ID=alpine\n":                                 "linux_alpine",
+		"ID=postmarketos\nID_LIKE=alpine\n":           "linux_alpine",
 		// Made up, to pin the order: ID before ID_LIKE, and ID_LIKE entries in
 		// the order written.
 		"ID=ubuntu\nID_LIKE=arch\n":       "linux_debian",

@@ -90,7 +90,7 @@ func detectRuntimeTargets() []string {
 		return registry.Platform.Chain("windows")
 	case "darwin":
 		return registry.Platform.Chain("macos")
-	case "linux":
+	case "linux", "android": // a drako built in Termux reports android
 		chain := registry.Platform.Chain(detectLinuxDistro())
 		if isImmutable() {
 			return append([]string{immutableKey}, chain...)
@@ -105,12 +105,15 @@ func detectRuntimeTargets() []string {
 // can point it elsewhere.
 var osReleasePath = "/etc/os-release"
 
-// detectLinuxDistro identifies the base distro: from os-release, else from
-// the native package manager on PATH. Termux (Android) is not special-cased:
-// it has no os-release, so it lands on a Debian key by its apt or on the
-// generic fallback, and the only thing wrong there is sudo, which the Sudo
-// Switch strips.
+// detectLinuxDistro identifies the base distro: from the environment (Termux,
+// which has no os-release and an apt of its own), else from os-release, else
+// from the native package manager on PATH.
 func detectLinuxDistro() string {
+	for _, key := range registry.Platform {
+		if key.Env != "" && os.Getenv(key.Env) != "" {
+			return key.Name
+		}
+	}
 	if data, err := os.ReadFile(osReleasePath); err == nil {
 		if key := distroFromOSRelease(string(data)); key != "linux_generic" {
 			return key
