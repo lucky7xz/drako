@@ -39,7 +39,7 @@ func TestTmux_RunsEveryPlannedStepInOrder(t *testing.T) {
 		t.Fatalf("ran %d tmux calls, want 1 for the tab", len(*got))
 	}
 	st := (*got)[0]
-	if d := describeStep(st.argv); d != "new-window; split-window; select-layout" {
+	if d := describeStep(st.argv); d != "new-window; split-window" {
 		t.Errorf("the tab ran %q", d)
 	}
 	if st.attach {

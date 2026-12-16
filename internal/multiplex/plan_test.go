@@ -91,14 +91,39 @@ func TestPlan_SingleCommand(t *testing.T) {
 }
 
 // One tab holding every cell: the session's first window, then a split per
-// extra cell, arranged tiled.
+// extra cell.
 func TestPlan_OneTabOfFourPanes(t *testing.T) {
 	s := planFor(t, cells(4), []int{4}, false)
-	wantVerbs(t, s, "new-session", "split-window", "split-window", "split-window",
-		"select-layout", "attach-session")
-	tab := subcommands(s.Steps[0])
-	if last := tab[len(tab)-1]; last[len(last)-1] != "tiled" {
-		t.Errorf("a multi-pane tab must be arranged tiled, got %v", last)
+	wantVerbs(t, s, "new-session", "split-window", "split-window", "split-window", "attach-session")
+}
+
+// A tmux tab is split as a herdr tab is: ② to the right of ①, full height
+// until ④ goes beneath it; ③ beneath ①.
+func TestPlan_SplitsATabAsHerdrDoes(t *testing.T) {
+	want := [][]string{
+		{"split-window", "-h", "-t", "drako-1:.{top-left}"},
+		{"split-window", "-v", "-t", "drako-1:.{top-left}"},
+		{"split-window", "-v", "-t", "drako-1:.{top-right}"},
+	}
+	for n := 1; n <= PanesPerTab; n++ {
+		var got [][]string
+		for _, sub := range subcommands(planFor(t, cells(n), []int{n}, false).Steps[0]) {
+			if sub[0] == "split-window" {
+				got = append(got, sub[:4])
+			}
+		}
+		if !slices.EqualFunc(got, want[:n-1], slices.Equal) {
+			t.Errorf("a tab of %d panes splits %v, want %v", n, got, want[:n-1])
+		}
+	}
+}
+
+// Every pane paneTree splits must have a corner tmux can name it by.
+func TestTmuxCorner_NamesEverySplitPane(t *testing.T) {
+	for _, sp := range paneTree {
+		if sp.parent >= len(tmuxCorner) {
+			t.Errorf("paneTree splits pane %d, which tmuxCorner cannot name", sp.parent)
+		}
 	}
 }
 
@@ -107,10 +132,10 @@ func TestPlan_OneTabOfFourPanes(t *testing.T) {
 func TestPlan_TwoTabsFromFiveCells(t *testing.T) {
 	s := planFor(t, cells(5), []int{4, 1}, false)
 	wantVerbs(t, s, "new-session", "split-window", "split-window", "split-window",
-		"select-layout", "new-window", "select-window", "attach-session")
-	// A one-pane tab needs no layout step.
-	if strings.Contains(strings.Join(s.Steps[1], " "), "tiled") {
-		t.Errorf("a single-pane tab must not be arranged: %v", s.Steps[1])
+		"new-window", "select-window", "attach-session")
+	// A one-pane tab needs no split.
+	if slices.Contains(s.Steps[1], "split-window") {
+		t.Errorf("a single-pane tab must not be split: %v", s.Steps[1])
 	}
 	// Each new window takes focus; the batch opens on its first tab, as in herdr.
 	if sel := s.Steps[2]; !slices.Equal(sel, []string{"tmux", "select-window", "-t", "drako-1:{start}"}) {
@@ -155,14 +180,17 @@ func TestPlan_EscapesHashesInATabName(t *testing.T) {
 // Inside tmux the batch gets its own windows; drako's pane is never split.
 func TestPlan_InsideTmuxMakesItsOwnTabs(t *testing.T) {
 	s := planFor(t, cells(3), []int{3}, true)
-	wantVerbs(t, s, "new-window", "split-window", "split-window", "select-layout")
+	wantVerbs(t, s, "new-window", "split-window", "split-window")
 	if s.Attach {
 		t.Error("nested launch must not attach (drako already owns a pane)")
 	}
-	// No -t: the steps join the session drako is already in.
+	// No session by name: the steps join the session drako is already in, and
+	// a split names only a corner of the window just made.
 	for _, step := range s.Steps {
-		if slices.Contains(step, "-t") {
-			t.Errorf("a nested step must not target a session by name: %v", step)
+		for i, a := range step {
+			if a == "-t" && !strings.HasPrefix(step[i+1], "{") {
+				t.Errorf("a nested step must not target a session by name: %v", step)
+			}
 		}
 	}
 }
@@ -170,7 +198,7 @@ func TestPlan_InsideTmuxMakesItsOwnTabs(t *testing.T) {
 func TestPlan_InsideTmuxTwoTabs(t *testing.T) {
 	s := planFor(t, cells(6), []int{4, 2}, true)
 	wantVerbs(t, s, "new-window", "split-window", "split-window", "split-window",
-		"select-layout", "new-window", "split-window", "select-layout")
+		"new-window", "split-window")
 }
 
 // The vector and the cells must agree, or panes would be dropped or invented.

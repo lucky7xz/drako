@@ -223,11 +223,12 @@ type split struct {
 	dir    string // "right" or "down", as herdr's --direction takes them
 }
 
-// paneTree is every split a full tab needs, in order. herdr has no equivalent
-// of tmux's `select-layout tiled`, so the geometry is drako's to choose: split
-// the root right, then each column down, which leaves the panes in reading
-// order — ① ② across the top, ③ ④ beneath. Each smaller tab is a prefix of
-// this, so adding a pane never rearranges the ones already placed.
+// paneTree is every split a full tab needs, in order, for herdr and tmux alike.
+// The geometry is drako's to choose: split the root right, then each column
+// down, which leaves the panes in reading order — ① ② across the top, ③ ④
+// beneath; with three, ② keeps the full height of the right column. Each
+// smaller tab is a prefix of this, so adding a pane never rearranges the ones
+// already placed.
 var paneTree = []split{{0, "right"}, {0, "down"}, {1, "down"}}
 
 // splitTree is the splits that lay n panes out in one tab. Pane 0 is the tab's

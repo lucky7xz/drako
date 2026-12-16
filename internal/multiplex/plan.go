@@ -58,11 +58,8 @@ func Plan(session string, cmds []Command, tabs []int, paths []string, insideTmux
 			step = append([]string{"tmux", "new-window"}, target...)
 		}
 		step = append(append(step, "-n", tmuxName(tabLabel(group))), runScript(paths[cell])...)
-		for i := 1; i < panes; i++ {
-			step = append(append(append(step, ";", "split-window"), target...), runScript(paths[cell+i])...)
-		}
-		if panes > 1 {
-			step = append(append(append(step, ";", "select-layout"), target...), "tiled")
+		for i, sp := range splitTree(panes) {
+			step = append(append(append(step, ";"), tmuxSplit(session, insideTmux, sp)...), runScript(paths[cell+1+i])...)
 		}
 		s.Steps = append(s.Steps, step)
 		cell += panes
@@ -115,6 +112,26 @@ func tabLabel(cmds []Command) string {
 	}
 	return string(label)
 }
+
+// tmuxSplit is one split of paneTree as a tmux split-window, so a tmux tab is
+// laid out as a herdr tab is: ① ② side by side, then ③ beneath ① with ② still
+// full height on the right, then ④ beneath ②. The pane to cut is named by its
+// corner, which never moves: in paneTree, pane 0 keeps the top-left and pane 1
+// the top-right.
+func tmuxSplit(session string, insideTmux bool, sp split) []string {
+	dir := "-v"
+	if sp.dir == "right" {
+		dir = "-h"
+	}
+	pane := tmuxCorner[sp.parent]
+	if !insideTmux {
+		pane = session + ":." + pane
+	}
+	return []string{"split-window", dir, "-t", pane}
+}
+
+// tmuxCorner names, for each pane paneTree splits, the corner it holds.
+var tmuxCorner = []string{"{top-left}", "{top-right}"}
 
 // tmuxName keeps a window name literal: tmux expands formats in names (#(cmd)
 // runs a shell job) and ends a command at a trailing ";", so both are escaped.
