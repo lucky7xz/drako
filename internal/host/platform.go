@@ -3,6 +3,7 @@ package host
 import (
 	"os"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 
@@ -24,15 +25,53 @@ var immutableMarkers = []string{
 	"/usr/bin/steamos-readonly", // SteamOS: A/B read-only root, no ostree
 }
 
+// mountinfoPath is the kernel's list of this process's mounts, and usrDir
+// the directory whose mount decides; variables so tests can point them
+// elsewhere.
+var (
+	mountinfoPath = "/proc/self/mountinfo"
+	usrDir        = "/usr"
+)
+
 // isImmutable reports whether the distro's package manager is not the way
-// software gets installed here.
+// software gets installed here: a marker says so, or /usr is mounted
+// read-only. The read-only check covers what the markers miss (openSUSE
+// Aeon, Kalpa, MicroOS) and what comes next. Without a /usr it does not
+// apply: Android mounts / read-only, and Termux lives in its own prefix.
 func isImmutable() bool {
 	for _, marker := range immutableMarkers {
 		if _, err := os.Stat(marker); err == nil {
 			return true
 		}
 	}
-	return false
+	if _, err := os.Stat(usrDir); err != nil {
+		return false
+	}
+	data, err := os.ReadFile(mountinfoPath)
+	if err != nil {
+		return false
+	}
+	return usrReadOnly(string(data))
+}
+
+// usrReadOnly reports whether the mount holding /usr is read-only. The one
+// holding it is a mount at /usr, else the one at /; of several at the same
+// point the last, which lies on top. Only the mount's own options count:
+// the filesystem's (after " - ") say nothing about this mount.
+func usrReadOnly(mountinfo string) bool {
+	best, ro := "", false
+	for _, line := range strings.Split(mountinfo, "\n") {
+		f := strings.Fields(line)
+		if len(f) < 6 {
+			continue
+		}
+		point, opts := f[4], f[5]
+		if point != "/" && point != "/usr" || len(point) < len(best) {
+			continue
+		}
+		best, ro = point, slices.Contains(strings.Split(opts, ","), "ro")
+	}
+	return ro
 }
 
 // Targets is this machine's chain: the platform keys to try, most specific

@@ -41,9 +41,96 @@ func TestIsImmutableDetectsEachMarker(t *testing.T) {
 
 func TestIsImmutableFalseWithoutMarkers(t *testing.T) {
 	pinMarkers(t, filepath.Join(t.TempDir(), "absent"))
+	pinMountinfo(t, mountsUbuntu)
 
 	if isImmutable() {
 		t.Error("isImmutable() = true with no marker present")
+	}
+}
+
+// pinMountinfo points the read-only probe at mounts a test writes, and at a
+// /usr that exists.
+func pinMountinfo(t *testing.T, mounts string) {
+	t.Helper()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "mountinfo")
+	if err := os.WriteFile(path, []byte(mounts), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	origInfo, origUsr := mountinfoPath, usrDir
+	mountinfoPath, usrDir = path, dir
+	t.Cleanup(func() { mountinfoPath, usrDir = origInfo, origUsr })
+}
+
+// Mount tables shaped after each system's (written for these tests, not
+// captured): mount id, parent, device, root, mount point, mount options, then
+// the filesystem's own after " - ".
+const (
+	// The filesystem's errors=remount-ro must not read as a read-only mount.
+	mountsUbuntu = `26 1 259:2 / / rw,relatime shared:1 - ext4 /dev/nvme0n1p2 rw,errors=remount-ro
+27 26 0:5 / /dev rw,nosuid shared:2 - devtmpfs udev rw
+`
+	// ostree before composefs: / writable, /usr a read-only bind mount.
+	mountsSilverblue = `63 1 0:33 /root/ostree/deploy/fedora/deploy/abc.0 / rw,relatime shared:1 - btrfs /dev/sda3 rw,seclabel
+64 63 0:33 /root/ostree/deploy/fedora/deploy/abc.0/usr /usr ro,relatime shared:2 - btrfs /dev/sda3 rw,seclabel
+`
+	// ostree with composefs: / itself read-only.
+	mountsComposefs = `71 1 0:31 / / ro,relatime shared:1 - overlay composefs ro,lowerdir=/run/ostree/.private/cfsroot-lower
+`
+	mountsSteamOS = `25 1 259:5 / / ro,relatime shared:1 - btrfs /dev/nvme0n1p4 rw,ssd
+`
+	mountsAeon = `63 1 0:30 /@/.snapshots/12/snapshot / ro,relatime shared:1 - btrfs /dev/vda3 rw,ssd,subvol=/@/.snapshots/12/snapshot
+`
+	// Only the store is read-only; /usr sits on the writable root.
+	mountsNixOS = `24 1 254:1 / / rw,relatime shared:1 - ext4 /dev/disk/by-label/nixos rw
+25 24 254:1 /nix/store /nix/store ro,relatime shared:2 - ext4 /dev/disk/by-label/nixos rw
+`
+)
+
+func TestUsrReadOnly(t *testing.T) {
+	cases := map[string]struct {
+		mounts string
+		want   bool
+	}{
+		"ubuntu":     {mountsUbuntu, false},
+		"silverblue": {mountsSilverblue, true},
+		"composefs":  {mountsComposefs, true},
+		"steamos":    {mountsSteamOS, true},
+		"aeon":       {mountsAeon, true},
+		"nixos":      {mountsNixOS, false},
+		"empty":      {"", false},
+		// A read-only mount below /usr says nothing about /usr.
+		"usr/local ro": {mountsUbuntu + "30 26 259:3 / /usr/local ro,relatime - ext4 /dev/sdb1 rw\n", false},
+		// A writable /usr over a read-only root: /usr decides.
+		"usr rw over ro root": {mountsSteamOS + "30 25 259:3 / /usr rw,relatime - ext4 /dev/sdb1 rw\n", false},
+		// Remounted on top: the last mount at a point is the one in use.
+		"root remounted rw": {mountsSteamOS + "40 1 259:5 / / rw,relatime - btrfs /dev/nvme0n1p4 rw\n", false},
+	}
+	for name, c := range cases {
+		if got := usrReadOnly(c.mounts); got != c.want {
+			t.Errorf("%s: usrReadOnly = %v, want %v", name, got, c.want)
+		}
+	}
+}
+
+// Atomic SUSE has no marker: the read-only /usr alone makes it immutable.
+func TestIsImmutableFromReadOnlyUsr(t *testing.T) {
+	pinMarkers(t, filepath.Join(t.TempDir(), "absent"))
+	pinMountinfo(t, mountsAeon)
+
+	if !isImmutable() {
+		t.Error("isImmutable() = false with /usr mounted read-only")
+	}
+}
+
+// Android mounts / read-only, but has no /usr: Termux is not immutable.
+func TestIsImmutableNeedsAUsr(t *testing.T) {
+	pinMarkers(t, filepath.Join(t.TempDir(), "absent"))
+	pinMountinfo(t, mountsSteamOS)
+	usrDir = filepath.Join(t.TempDir(), "absent")
+
+	if isImmutable() {
+		t.Error("isImmutable() = true on a host without /usr")
 	}
 }
 
@@ -56,6 +143,7 @@ func TestDetectRuntimeTargetsChain(t *testing.T) {
 	}
 
 	pinMarkers(t, filepath.Join(t.TempDir(), "absent"))
+	pinMountinfo(t, mountsUbuntu)
 	plain := detectRuntimeTargets()
 	if want := registry.Platform.Chain(plain[0]); !slices.Equal(plain, want) {
 		t.Fatalf("plain host targets = %v, want the base distro's chain %v", plain, want)
