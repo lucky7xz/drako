@@ -111,11 +111,18 @@ https://github.com/user-attachments/assets/7fa86d77-3345-4103-be3e-26b545a11e4d
 | [**GGML**](https://github.com/lucky7xz/ggml-deck) | 用 llama.cpp 和 whisper.cpp 运行本地 AI：安装、模型、Web UI、语音转写 |
 | [**groot demo**](https://github.com/lucky7xz/groot_demo) | `ssh chronyx.xyz` 背后的面板 |
 
+> [!IMPORTANT]
+> **放心 summon：经过验证的命令见 [chronyx.xyz/decks](https://chronyx.xyz/decks/)。**
+> 那里的每条命令都固定在一个审阅过的提交上。粘贴一次，就能得到与审阅时完全一致的面板，脚本和资源文件也包括在内；只要有任何不符，drako 就会拒绝。
+
 你自己的面板：把一组 `.profile.toml` 文件放进 Git，在任何机器上 summon。
 
 ## 安全
 
 面板是一组将在你的机器上运行的命令。请像对待可执行文件一样对待 summon 来的面板：只下载和运行你信任的内容！先阅读（`--show`）。不确定某条命令的作用？运行之前先问问懂行的人。
+
+> [!WARNING]
+> **AI 代理以你的权限运行。** 驱动 drako 的代理可以运行任何已装备的内容；前沿大模型在它认为合适时还能直接操作 TUI，从而触及你能触及的一切。命令会被记录，但不在沙盒中运行：drako 会把运行过的内容记入 `history.log`，但不会阻止它。请监控你的代理在做什么。
 
 ## 给 AI 代理的说明
 

@@ -111,11 +111,24 @@ https://github.com/user-attachments/assets/7fa86d77-3345-4103-be3e-26b545a11e4d
 | [**GGML**](https://github.com/lucky7xz/ggml-deck) | Local AI with llama.cpp and whisper.cpp: setup, models, web UI, transcription |
 | [**groot demo**](https://github.com/lucky7xz/groot_demo) | The deck behind `ssh chronyx.xyz` |
 
+> [!IMPORTANT]
+> **Summon with confidence: verified commands are at [chronyx.xyz/decks](https://chronyx.xyz/decks/).**
+> Every command there is pinned to a reviewed commit. One paste gets you exactly
+> the deck that was checked, scripts and assets included, and if anything doesn't
+> match, drako refuses it.
+
 Your own: a folder of `.profile.toml` files in Git, summoned onto any machine.
 
 ## Safety
 
 A deck is a set of commands that will run on your machine. Treat a summoned deck like an executable: only download and run what you trust! Read it first (`--show`). Unsure what a command does? Ask someone who knows before you run it.
+
+> [!WARNING]
+> **AI agents run with your rights.** An agent driving drako can run whatever is
+> equipped, and frontier LLMs can also drive the TUI if they see fit, which
+> reaches everything you can. Commands are logged, but not sandboxed: drako
+> records what ran in `history.log`, it doesn't stop it. Monitor what your agent
+> does.
 
 ## Agent instructions
 
