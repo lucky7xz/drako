@@ -21,7 +21,9 @@ func TestRestoreBootstrap_FullSetIntoEmptyDir(t *testing.T) {
 		"inventory/ssh-101.profile.toml",
 		"themes.toml",
 		"config.toml",
-		"specs/example.spec.toml",
+		"specs/admin.spec.toml",
+		"specs/dev.spec.toml",
+		"specs/chill.spec.toml",
 		"luadeck_example/demo.lua",
 	} {
 		if !slices.Contains(restored, want) {

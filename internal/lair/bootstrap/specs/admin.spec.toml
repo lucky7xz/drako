@@ -1,0 +1,1 @@
+profiles = ["core", "ssh-101", "tmux-101"]
