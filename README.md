@@ -109,7 +109,7 @@ https://github.com/user-attachments/assets/7fa86d77-3345-4103-be3e-26b545a11e4d
 | --- | --- |
 | [**101 Series**](https://github.com/lucky7xz/101-deck) | Four starter profiles: docker, git, network and unix |
 | [**GGML**](https://github.com/lucky7xz/ggml-deck) | Local AI with llama.cpp and whisper.cpp: setup, models, web UI, transcription |
-| [**groot demo**](https://github.com/lucky7xz/groot_demo) | The deck behind `ssh chronyx.xyz` |
+| [**groot demo**](https://github.com/lucky7xz/groot_demo) | The deck behind `ssh chronyx.xyz`. For demo purposes only: Glassroot, the locked-down mode it runs in, is still experimental |
 
 > [!IMPORTANT]
 > **Summon with confidence: verified commands are at [chronyx.xyz/decks](https://chronyx.xyz/decks/).**

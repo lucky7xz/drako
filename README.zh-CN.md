@@ -109,7 +109,7 @@ https://github.com/user-attachments/assets/7fa86d77-3345-4103-be3e-26b545a11e4d
 | --- | --- |
 | [**101 Series**](https://github.com/lucky7xz/101-deck) | 四个入门 profile：docker、git、网络和 unix |
 | [**GGML**](https://github.com/lucky7xz/ggml-deck) | 用 llama.cpp 和 whisper.cpp 运行本地 AI：安装、模型、Web UI、语音转写 |
-| [**groot demo**](https://github.com/lucky7xz/groot_demo) | `ssh chronyx.xyz` 背后的面板 |
+| [**groot demo**](https://github.com/lucky7xz/groot_demo) | `ssh chronyx.xyz` 背后的面板。仅供演示：它所运行的锁定模式 Glassroot 仍处于实验阶段 |
 
 > [!IMPORTANT]
 > **放心 summon：经过验证的命令见 [chronyx.xyz/decks](https://chronyx.xyz/decks/)。**
