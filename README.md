@@ -14,7 +14,7 @@ Every command you rely on, one keypress away, on a grid in your terminal.
 
 <img width="100%" alt="drako batch launch in tmux" src="https://github.com/user-attachments/assets/274abaed-1cd8-4c35-8b96-4b37b85556e6" />
 
-**Try it live:** `ssh chronyx.xyz`
+**Try it live:** `ssh chronyx.xyz` (in progress, not up yet)
 
 drako served over SSH in Glassroot Mode, which locks the interface down for guests. Experimental and shared: treat it as a public terminal. The deck behind it is [groot demo](https://github.com/lucky7xz/groot_demo).
 
