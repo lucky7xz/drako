@@ -27,25 +27,14 @@ row = 0
 items = [
   { name = "List", description = "Every session with windows and creation time. 'no server running' just means none yet.", command = "tmux ls 2>&1", auto_close_execution = false },
   { name = "Attach (picker)", description = "Pick a session and jump in. Detach again with ctrl-b d.", command = '''
-oldifs=$IFS; IFS='
-'
-set -- $(tmux ls -F '#{session_name}' 2>/dev/null)
-IFS=$oldifs
-if [ "$#" -eq 0 ]; then
-    echo no sessions - use New
-    exit 0
-fi
-while :; do
-    i=1
-    for s; do echo "$i) $s"; i=$((i + 1)); done
-    printf '#? '
-    read pick
-    case $pick in
-        ''|*[!0-9]*) n="" ;;
-        *) if [ "$pick" -ge 1 ] && [ "$pick" -lt "$i" ]; then eval "n=\${$pick}"; else n=""; fi ;;
-    esac
-    [ -n "$n" ] && tmux attach -t "$n" && break
-done
+names=$(tmux ls -F '#{session_name}' 2>/dev/null)
+[ -n "$names" ] || { echo "no sessions - use New"; exit 0; }
+printf '%s\n' "$names" | awk '{print NR ") " $0}'
+printf '#? '; read pick
+case $pick in ''|*[!0-9]*) echo cancelled; exit 0 ;; esac
+n=$(printf '%s\n' "$names" | sed -n "${pick}p")
+[ -n "$n" ] || { echo "no session $pick"; exit 1; }
+tmux attach -t "$n"
 ''', auto_close_execution = false },
   { name = "New named session", description = "Name it after the task - future-you attaches by name.", command = "printf 'Session name: '; read n && tmux new -s \"${n:-work}\"", auto_close_execution = false }
 ]
