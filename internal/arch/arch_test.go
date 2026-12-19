@@ -43,9 +43,9 @@ var rules = []rule{
 	},
 	{
 		// Outside its folder drako writes only in the lines listed in
-		// knownExceptions: summon's quarantine, multiplex's batch scripts,
-		// the --cwd-file you name. Inside it, lair writes through its
-		// os.Root. Every package is checked; none is allowed.
+		// knownExceptions: summon's quarantine, multiplex's batch scripts.
+		// Inside it, lair writes through its os.Root, the --cwd-file
+		// included. Every package is checked; none is allowed.
 		capability: "write a file by path",
 		calls: []string{
 			"os.WriteFile", "os.Create", "os.CreateTemp", "os.OpenFile", "os.Remove", "os.RemoveAll",
@@ -109,7 +109,6 @@ var knownExceptions = []string{
 	// touch files
 
 	// write a file by path: the complete list of where drako writes outside lair's root
-	"app/app.go os.WriteFile",           // --cwd-file: a path you name, so a shell can cd to where drako ended
 	"lair/lair.go os.MkdirAll",          // Create: the folder has to exist before it can be opened
 	"lair/lair.go os.RemoveAll",         // Destroy: a folder cannot remove itself through its own root
 	"multiplex/backend.go os.MkdirTemp", // Start: the batch's private folder in /tmp

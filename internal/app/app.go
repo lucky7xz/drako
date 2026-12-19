@@ -44,9 +44,9 @@ func Run() int {
 
 	// A child cannot change its parent's directory; a shell wrapper reads this
 	// file and cds. The caller owns the file, so two drakos never share one.
-	if cwdFile := cwdFileArg(os.Args); cwdFile != "" {
+	cwdFile := cwdFileArg(os.Args)
+	if cwdFile != "" {
 		isTuiMode = true
-		defer writeCwdFile(cwdFile)
 	}
 
 	// 1. If NOT in TUI mode, try to handle as a CLI command (e.g. "drako summon", "drako purge")
@@ -64,6 +64,17 @@ func Run() int {
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "could not get config dir: %v\n", err)
 		return 1
+	}
+	// The file is written in drako's folder only, so a wrong name is refused
+	// now, not after a session. Deferred before the log opens, it runs after
+	// the log has closed.
+	if cwdFile != "" {
+		name, err := lair.CwdName(configDir, cwdFile)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "drako: %v\n", err)
+			return 1
+		}
+		defer writeCwdFile(configDir, name)
 	}
 	// The TUI starts only on a layout drako supports, like every command
 	// that works in drako's folder.
@@ -329,9 +340,9 @@ func cwdFileArg(args []string) string {
 	return ""
 }
 
-// writeCwdFile reports the directory drako is ending in. The shell owns the
-// file, so a failure is logged, not fatal.
-func writeCwdFile(path string) {
+// writeCwdFile reports the directory drako is ending in, in name in drako's
+// folder. The shell owns the file, so a failure is reported, not fatal.
+func writeCwdFile(configDir, name string) {
 	// Runs after the log file has closed, and a failure means the wrapper won't cd:
 	// tell the user on stderr.
 	cwd, err := os.Getwd()
@@ -339,7 +350,7 @@ func writeCwdFile(path string) {
 		fmt.Fprintf(os.Stderr, "drako: could not resolve the working directory for --cwd-file: %v\n", err)
 		return
 	}
-	if err := os.WriteFile(path, []byte(cwd), 0o600); err != nil {
-		fmt.Fprintf(os.Stderr, "drako: could not write --cwd-file %s: %v\n", path, err)
+	if err := lair.WriteCwd(configDir, name, cwd); err != nil {
+		fmt.Fprintf(os.Stderr, "drako: could not write --cwd-file %s: %v\n", name, err)
 	}
 }

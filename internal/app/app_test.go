@@ -49,11 +49,10 @@ func TestWriteCwdFile(t *testing.T) {
 	// what the process actually reports rather than against dir.
 	want, _ := os.Getwd()
 
-	out := filepath.Join(orig, "cwd.out")
-	t.Cleanup(func() { _ = os.Remove(out) })
-	writeCwdFile(out)
+	configDir := t.TempDir()
+	writeCwdFile(configDir, "cwd.out")
 
-	got, err := os.ReadFile(out)
+	got, err := os.ReadFile(filepath.Join(configDir, "cwd.out"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +64,7 @@ func TestWriteCwdFile(t *testing.T) {
 // The shell owns the file; drako refusing to exit over it would be worse than
 // a missing cd.
 func TestWriteCwdFile_UnwritablePathIsSurvivable(t *testing.T) {
-	writeCwdFile(filepath.Join(t.TempDir(), "no-such-dir", "cwd.out"))
+	writeCwdFile(filepath.Join(t.TempDir(), "no-such-dir"), "cwd.out")
 }
 
 // A batch pane stays open after success exactly when a single run would pause:

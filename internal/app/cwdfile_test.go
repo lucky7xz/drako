@@ -23,7 +23,7 @@ func TestWriteCwdFileFailureReachesTheUser(t *testing.T) {
 	r, w, _ := os.Pipe()
 	oldStderr := os.Stderr
 	os.Stderr = w
-	writeCwdFile(filepath.Join(t.TempDir(), "no-such-dir", "cwd"))
+	writeCwdFile(filepath.Join(t.TempDir(), "no-such-dir"), "cwd.out")
 	os.Stderr = oldStderr
 	w.Close()
 	out, _ := io.ReadAll(r)

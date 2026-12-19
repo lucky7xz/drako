@@ -132,7 +132,7 @@ func PrintUsage() {
 	fmt.Printf("\nFlags: drako [flags]\n\n")
 	table(os.Stdout, []string{"Flag", "Description"}, [][]string{
 		{"--glassroot", "Kiosk mode: only the equipped profiles, nothing else"},
-		{"--cwd-file <path>", "Write the directory drako ends in to <path>"},
+		{"--cwd-file <path>", "Write the directory drako ends in to <path>, a cwd.* file in drako's folder"},
 	})
 }
 
