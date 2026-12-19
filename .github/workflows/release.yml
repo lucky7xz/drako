@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: '1.27.4'  # keep equal to the toolchain line in go.mod
+          go-version: '1.27.5'  # keep equal to the toolchain line in go.mod
 
       # A tag only ships if the suite passes on it.
       - run: go vet ./...
