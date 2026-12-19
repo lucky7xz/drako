@@ -305,10 +305,22 @@ items = [
     { name = "Sync Down (pull)", command = "printf 'Remote source (user@host:/path): '; read s; printf 'Local destination: '; read d; rsync -avh --info=progress2 \"$s\" \"$d\"", description = "Server → local. Identical to push — the direction of the arguments is the entire difference.", auto_close_execution = false },
     { name = "🚨 Mirror (--delete)", danger = true, command = """
 printf 'Source: '; read s; printf 'Destination: '; read d
-echo '--- plan (deletions marked with "deleting") ---'
-rsync -avhn --delete "$s" "$d" | head -40
+plan=$(rsync -avhn --delete "$s" "$d") || { printf '%s\\n' "$plan"; echo "❌ Dry run failed. Nothing was changed."; exit 1; }
+copy=$(printf '%s\\n' "$plan" | grep -v '^deleting ')
+del=$(printf '%s\\n' "$plan" | grep '^deleting ')
+lines=$(printf '%s\\n' "$copy" | wc -l)
+printf '%s\\n' "$copy" | head -20
+[ "$lines" -gt 20 ] && echo "   … $((lines - 20)) more lines of copies not shown"
+echo
+if [ -z "$del" ]; then
+    echo "--- Nothing will be deleted. ---"
+else
+    echo "--- $(printf '%s\\n' "$del" | wc -l) will be DELETED from $d: ---"
+    printf '%s\\n' "$del"
+fi
 printf 'Execute this mirror, including deletions? [y/N]: '; read ok
-[ "$ok" = y ] && rsync -avh --info=progress2 --delete "$s" "$d" || echo cancelled
+[ "$ok" = y ] || { echo cancelled; exit 0; }
+rsync -avh --info=progress2 --delete "$s" "$d"
 """, description = "Make the destination EXACTLY match the source — files that exist only on the destination are DELETED. This item refuses to run blind: it forces the dry-run, shows you the kill list, and asks. Point it the wrong way and it will faithfully mirror your mistake.", auto_close_execution = false }
 ]
 
