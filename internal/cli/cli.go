@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"log"
 	"os"
 	"strings"
@@ -49,6 +51,8 @@ func HandleCLI(args []string) (handled bool, code int) {
 	case "restore-bootstrap", "--restore-bootstrap",
 		"restore-core", "--restore-core": // legacy alias
 		return true, HandleRestoreBootstrapCommand()
+	case "refresh-bootstrap":
+		return true, HandleRefreshBootstrapCommand()
 	case "explain", "--explain":
 		return true, HandleExplainCommand(args)
 	case "run":
@@ -99,7 +103,7 @@ var folderCommands = map[string]bool{
 	"spec": true, "--spec": true,
 	"stash": true, "--stash": true,
 	"strip": true, "--strip": true,
-	"restore-bootstrap": true, "--restore-bootstrap": true,
+	"restore-bootstrap": true, "--restore-bootstrap": true, "refresh-bootstrap": true,
 	"restore-core": true, "--restore-core": true,
 	"explain": true, "--explain": true,
 	"run": true,
@@ -122,6 +126,7 @@ func PrintUsage() {
 		{"stash <name>", "Stash a spec's profiles to the inventory"},
 		{"strip", "Move all equipped profiles to the inventory"},
 		{"restore-bootstrap", "Restore any missing bootstrap files"},
+		{"refresh-bootstrap", "Offer to replace shipped files that differ (yours to trash/)"},
 		{"purge <name>", "Remove profiles or config (try 'purge -i')"},
 		{"version", "Show version information"},
 		{"help", "Show this help message"},
@@ -282,6 +287,54 @@ func HandleRestoreBootstrapCommand() int {
 	fmt.Printf("✓ Restored %d file(s) to %s:\n", len(restored), configDir)
 	for _, f := range restored {
 		fmt.Printf("  %s\n", f)
+	}
+	return 0
+}
+
+// HandleRefreshBootstrapCommand is restore-bootstrap's other half: for each
+// shipped file the user has whose content differs from what this drako ships,
+// it asks before replacing it, and a replaced file goes to the trash first.
+// Nothing else is written, and nothing is remembered between runs. Returns the
+// process exit code.
+func HandleRefreshBootstrapCommand() int {
+	quietLogs() // keep the internal bootstrap log lines out of the user's terminal
+	configDir, err := lair.ConfigDir()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "could not get config dir: %v\n", err)
+		return 1
+	}
+	differ, links, err := lair.DifferingBootstrap(configDir)
+	if errors.Is(err, fs.ErrNotExist) {
+		fmt.Println("No drako folder yet — nothing to refresh.")
+		return 0
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "refresh-bootstrap failed: %v\n", err)
+		return 1
+	}
+	for _, f := range links {
+		fmt.Printf("%s is a link, left alone.\n", f)
+	}
+	if len(differ) == 0 {
+		fmt.Println("Every shipped file you have matches this drako — nothing to refresh.")
+		return 0
+	}
+	replaced, kept := 0, 0
+	for _, f := range differ {
+		if !ConfirmAction(f + " differs from the shipped one. Replace it?") {
+			kept++
+			continue
+		}
+		if err := lair.RefreshBootstrapFile(configDir, f); err != nil {
+			fmt.Fprintf(os.Stderr, "refresh-bootstrap failed: %v\n", err)
+			return 1
+		}
+		replaced++
+	}
+	if replaced > 0 {
+		fmt.Printf("replaced %d (yours are in %s), kept %d\n", replaced, lair.TrashDir(configDir), kept)
+	} else {
+		fmt.Printf("replaced 0, kept %d\n", kept)
 	}
 	return 0
 }
